@@ -366,6 +366,12 @@ class Test:
         light, cover, speaker, remote = self.home["light"], self.home["cover"], self.home["speaker"], self.remote
         check, sleep = self.check, asyncio.sleep
 
+        # somebody has just updated the blueprint: the helper still has the notes of version 1.0.0
+        old_notes = {"entity_id": "input_text.remote", "value": "127 1 50.0"}
+        await self.hass.services.async_call("input_text", "set_value", old_notes, blocking=True)
+        await self.light_at(True, 50)
+        await remote.turn(1)
+        check("notes of version 1.0.0: the first notch counts at once", light.commands == [56], light.commands)
         await self.start(3)
         await remote.turn(3, channel=3)
         check("wheel on channel 3: volume", speaker.commands == [0.42, 0.44, 0.46], speaker.commands)
