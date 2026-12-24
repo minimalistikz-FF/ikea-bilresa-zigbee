@@ -4,9 +4,12 @@
 //   npm test
 //   or, with the version of Zigbee2MQTT you run:
 //   docker run --rm --network none -v "$PWD:/w:ro" -e NODE_PATH=/app/node_modules --entrypoint node ghcr.io/koenkk/zigbee2mqtt:2.14.4 /w/test/test-unlock.js
+//
+// The second way also gives the extension to the real Zigbee2MQTT, the way its External Extensions page does.
 "use strict";
 const { dirname, join } = require("node:path");
 const { EventEmitter } = require("node:events");
+const fs = require("node:fs");
 const os = require("node:os");
 const { Zcl, setLogger } = require("zigbee-herdsman");
 const base = dirname(require.resolve("zigbee-herdsman"));
@@ -441,6 +444,44 @@ const notes = (name) => log.filter((d) => d.what === name);
     await wait();
     ok("not a Silicon Labs coordinator: says so", states("error").length === 1 && /ember/.test(states("error")[0].message) && !g.isOpen, said);
     await g.stop();
+  }
+  // the real Zigbee2MQTT, without its radio and its broker: the file pasted in the page, saved again, removed
+  if (fs.existsSync("/app/dist/controller.js")) {
+    const data = (process.env.ZIGBEE2MQTT_DATA = fs.mkdtempSync(join(os.tmpdir(), "zigbee2mqtt-")));
+    fs.writeFileSync(
+      join(data, "configuration.yaml"),
+      'mqtt: {base_topic: zigbee2mqtt, server: "mqtt://localhost"}\nserial: {port: /dev/fake, adapter: ember}\nadvanced: {enable_external_js: true, log_level: error, log_output: [console]}\n',
+    );
+    const { Controller } = require("/app/dist/controller.js");
+    const z2m = new Controller(silent, silent);
+    let published = [];
+    z2m.mqtt.client = { publishAsync: async (topic, m) => void published.push([topic, JSON.parse(m)]) };
+    Object.defineProperty(z2m.zigbee, "zhController", { get: () => controller });
+    z2m.zigbee.resolveEntity = () => ({ name: "Remote" });
+    await [...z2m.extensions].find((extension) => extension.constructor.name === "ExternalExtensions").start();
+    const on = (topic) => published.filter(([t]) => t === `zigbee2mqtt/${topic}`).map(([, m]) => m);
+    const page = async (operation, payload) => {
+      published = [];
+      sent.length = 0;
+      z2m.mqtt.onMessage(`zigbee2mqtt/bridge/request/extension/${operation}`, Buffer.from(JSON.stringify(payload)));
+      await wait(300);
+      return on(`bridge/response/extension/${operation}`)[0]?.status;
+    };
+    const file = { name: "bilresa-unlock.js", code: fs.readFileSync(join(__dirname, "../extension/bilresa-unlock.js"), "utf8") };
+    const real = process.uptime;
+    process.uptime = () => 3600;
+    const first = await page("save", file);
+    ok("pasted in the page of Zigbee2MQTT: it loads and starts to listen", first === "ok" && on("bilresa_unlock")[0]?.state === "open" && filter === 0x0a, published);
+    radio(raw(scan));
+    await wait();
+    ok("and it answers the remote", sent.length === 1 && on("bilresa_unlock").at(-1).state === "found", published);
+    const again = await page("save", file);
+    radio(raw(scanBody(0x12345679)));
+    await wait();
+    ok("saved again: the old one ends, the new one answers alone", again === "ok" && on("bilresa_unlock").map((m) => m.state).join() === "closed,open,found" && sent.length === 1, published);
+    process.uptime = real;
+    const removed = await page("remove", file);
+    ok("removed: everything put back", removed === "ok" && on("bilresa_unlock").at(-1).state === "closed" && filter === 1 && policies.at(-1)[1] === 0 && passes.at(-1) === 0, published);
   }
   console.log(`\n${done} checks, ${failed} failed`);
   process.exit(failed ? 1 : 0);

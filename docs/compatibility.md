@@ -5,6 +5,8 @@
 | E2490, 1.8.5 | SONOFF Dongle Plus V2 (ZBDongle-E) | 8.2.2 | 2.14.4 | ✅ all three channels |
 | E2490, 1.8.5 | SONOFF Dongle Plus V2 (ZBDongle-E) | 7.4.4 | 2.14.4 | ❌ found, never bound |
 
+We measured both with the extension as we first wrote it. The one here is the same code, translated and with clearer messages. So far it has passed its automatic tests, in the real Zigbee2MQTT with a simulated remote.
+
 **Your setup is missing? [Report it](https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/issues/new?template=compatibility.yml), also if it failed.** It takes a minute and tells the next person whether to try.
 
 ## The firmware of the coordinator

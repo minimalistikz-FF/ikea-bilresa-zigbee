@@ -70,7 +70,7 @@ For everything else, put your own actions on the wheel and on the click: the spe
 
 ✅ Unlocked on a real E2490 (firmware 1.8.5) with a SONOFF Dongle Plus V2 on EmberZNet 8.2.2 and Zigbee2MQTT 2.14.4.<br>
 ❌ It does not work with EmberZNet 7.4.4, with Texas Instruments sticks or with ZHA.<br>
-🧪 The blueprint passes its tests in Home Assistant 2024.10 and in the current version, with a simulated remote.<br>
+🧪 After that the extension was translated and got clearer messages. This version has passed its automatic tests, in the real Zigbee2MQTT with a simulated remote. So has the blueprint, in Home Assistant 2024.10 and in the current version.<br>
 ❔ Anything else has not been tried yet. **[Tell us about yours](https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/issues/new?template=compatibility.yml), also if it failed.**
 
 **Is it safe?** The extension only answers BILRESA remotes already paired with your Zigbee2MQTT, and puts the radio back as it was when it ends. It is still code that runs in your home: it is one file, [read it](extension/bilresa-unlock.js) before you save it.
