@@ -9,6 +9,8 @@ Two annoyances have nothing to do with the channels, and you meet them with a lo
 
 **The coordinator runs out of memory for group messages.** The wheel sends them to a group, one every 0.28 seconds at most. The coordinator remembers each one for about ten seconds, so as not to take the copies that go round the network for new messages. With the default settings it accepts 9. The tenth is dropped, and so are the following ones until the oldest expire.
 
+When the messages get through again, the first one brings together all the notches lost in the meantime. Our [blueprint](home-assistant.md) recognises it and starts again from the real value. In an automation of your own it looks like a sudden jump.
+
 **The first message of a group is lost.** Zigbee2MQTT starts listening to a group when it notices somebody using it. The message that made it notice does not get through.
 
 ## The fix

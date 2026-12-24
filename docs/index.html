@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IKEA BILRESA on Zigbee: three channels, no bulb</title>
-<meta name="description" content="Unlock channels 2 and 3 of the IKEA BILRESA scroll wheel on Zigbee without a Touchlink bulb: your Zigbee stick plays the bulb. For Zigbee2MQTT and Home Assistant.">
+<meta name="description" content="Unlock channels 2 and 3 of the IKEA BILRESA scroll wheel remote (E2490) on Zigbee without a Touchlink bulb: your Zigbee stick plays the bulb. For Zigbee2MQTT and Home Assistant.">
 <meta name="theme-color" content="#ffb31a" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#322818" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://minimalistikz-ff.github.io/ikea-bilresa-zigbee/">
@@ -17,6 +17,20 @@
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="Three channels. No bulb. A remote with three lit LEDs touches a Zigbee stick.">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "IKEA BILRESA on Zigbee",
+  "description": "Unlocks all three channels of the IKEA BILRESA scroll wheel remote (E2490) on Zigbee with just the coordinator, without a Touchlink bulb.",
+  "url": "https://minimalistikz-ff.github.io/ikea-bilresa-zigbee/",
+  "image": "https://minimalistikz-ff.github.io/ikea-bilresa-zigbee/images/social.png",
+  "codeRepository": "https://github.com/minimalistikz-FF/ikea-bilresa-zigbee",
+  "license": "https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/blob/main/LICENSE",
+  "programmingLanguage": "JavaScript",
+  "keywords": "IKEA, BILRESA, E2490, TRADFRI, scroll wheel, remote control, Zigbee, Zigbee2MQTT, Touchlink, Home Assistant, blueprint, Matter"
+}
+</script>
 <link rel="icon" type="image/svg+xml" href="images/icon.svg">
 <link rel="preload" as="font" type="font/woff" href="images/letters.woff" crossorigin>
 <style>
@@ -302,7 +316,7 @@ footer p+p{margin-top:.7em}
         <circle class="led" cx="118" cy="172" r="10"/><circle class="led" cx="150" cy="172" r="10"/><circle class="led" cx="182" cy="172" r="10"/>
       </svg>
       <h3>Choose what they do</h3>
-      <p>Import the blueprint into Home Assistant and pick a light, a cover or a media player for each channel. The wheel starts from the real value, so nothing jumps.</p>
+      <p>Import the blueprint into Home Assistant. A light, a cover, a media player or a thermostat works at once. For anything else, put your own actions on a channel: a scene, a fan, the next track.</p>
     </li>
   </ol>
   <div class="pills">

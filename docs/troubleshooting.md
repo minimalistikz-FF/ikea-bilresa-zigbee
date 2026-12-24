@@ -75,11 +75,17 @@ The extension writes what it sees in the Zigbee2MQTT log and on the topic `zigbe
 
 ## In Home Assistant
 
-**The blueprint does nothing.** Check the topic: base topic, slash, name of the remote, with the same capital letters. The first turn after creating the automation only tells it where the wheel is.
+**The blueprint does nothing.** Check the topic: base topic, slash, name of the remote, with the same capital letters. The first turn after creating the automation only tells it where the wheel is. The text helper has to be there, and only for this remote.
 
 **All the channels move the same thing.** The remote is still locked: look at `action_group` in the messages.
 
 **A cover moves only when I stop turning.** That is on purpose: a motor does not like three new positions a second.
+
+**One notch moves the cover more than 4%.** On purpose too: some motors get very short moves wrong. The shortest one is under *Fine tuning*.
+
+**The light changes in steps.** Set a short fade under *Fine tuning*, and take it away if the light flashes.
+
+**My own action runs many times.** While the wheel turns, it runs up to three times a second. Put the condition `{{ first }}` before it, and it runs once for each turn: [example](home-assistant.md#examples).
 
 **A click takes half a second.** It is the remote: it waits to see whether there is a second click.
 

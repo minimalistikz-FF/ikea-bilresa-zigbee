@@ -43,19 +43,23 @@ No Touchlink bulb to borrow, and no IKEA hub.
   </a>
 </p>
 
-**3. Choose what each channel does.** [Import the blueprint](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fminimalistikz-FF%2Fikea-bilresa-zigbee%2Fblob%2Fmain%2Fhomeassistant%2Fblueprints%2Fbilresa_three_channels.yaml) and pick a light, a cover or a media player for each one. [The details](docs/home-assistant.md)
+**3. Choose what each channel does.** [Import the blueprint](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fminimalistikz-FF%2Fikea-bilresa-zigbee%2Fblob%2Fmain%2Fhomeassistant%2Fblueprints%2Fbilresa_three_channels.yaml) and give each one a light, a cover, a media player or a thermostat, or any action you like. [The details](docs/home-assistant.md)
 
 In our test the three channels took about two minutes.
 
 ## What you get
 
-| | Light | Cover | Media player |
-| --- | --- | --- | --- |
-| **Turn the wheel** | brightness | position | volume |
-| **Click** | on, off | open, close, stop | play, pause |
-| **Two or three clicks** | your own actions | your own actions | your own actions |
+Each channel does what you want. These work as soon as you choose them:
+
+| | Light | Cover | Media player | Thermostat |
+| --- | --- | --- | --- | --- |
+| **Turn the wheel** | brightness | position | volume | temperature |
+| **Click** | on, off | open, close, stop | play, pause | nothing by itself |
+
+For everything else, put your own actions on the wheel and on the click: the speed of a fan, the next track, a scene, a warmer white. [Here are five examples to copy](docs/home-assistant.md#examples).
 
 - The wheel always starts from the real value, so nothing jumps when you change channel.
+- Two and three clicks run your own actions too, the same on every channel.
 - The wheel freezes after three seconds of turning? [That is a known limit of the coordinator, and here is the fix](docs/wheel-freezes.md).
 
 ## Tested, and not
@@ -77,7 +81,7 @@ In our test the three channels took about two minutes.
 | --- | --- |
 | [How it works](docs/how-it-works.md) | the real exchange between remote and stick, second by second |
 | [Problems and solutions](docs/troubleshooting.md) | from "it does not pair" to "it unlocks the wrong channel" |
-| [In Home Assistant](docs/home-assistant.md) | the blueprint, what the remote sends, your own automations |
+| [In Home Assistant](docs/home-assistant.md) | the blueprint, your own actions with examples, what the remote sends |
 | [Compatibility](docs/compatibility.md) | what works, what does not, what nobody has tried |
 | [Other ways](docs/other-ways.md) | a real bulb, other projects, Matter: when they suit you better |
 
