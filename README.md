@@ -31,7 +31,7 @@ The IKEA BILRESA scroll wheel (E2490) can control three things, one for each LED
 | A Silicon Labs Zigbee coordinator that you can touch with the remote | SONOFF Dongle Plus V2 (ZBDongle-E, EFR32MG21) |
 | **EmberZNet 8.2.2** on the coordinator | [build by Nerivec](https://github.com/Nerivec/silabs-firmware-builder/releases/tag/v2025.6.2-update1) |
 | Zigbee2MQTT with the `ember` driver | 2.14.4 |
-| Home Assistant, only for the blueprint | 2026.12.3 |
+| Home Assistant, only for the blueprint | 2024.10 and 2026.12 |
 
 This is the only setup tested so far. [Tell us about yours](#compatibility).
 
@@ -78,7 +78,7 @@ IKEA does not document this mode. The remote is either on Matter or on Zigbee, a
      enable_external_js: true
    ```
 
-2. Open *Settings → Dev console → External Extensions* and choose *Create new extension*. Call it `bilresa-unlock.js`, paste [the whole file](extension/bilresa-unlock.js) and save. It starts by itself and listens for 20 minutes.
+2. Open *Settings → Dev console → External Extensions* and choose *Create new extension*. Call it `bilresa-unlock.js`, paste [the whole file](extension/bilresa-unlock.js) (its page has a *Copy raw file* button) and save. It starts by itself and listens for 20 minutes.
 
 **Unlock**
 
@@ -134,6 +134,7 @@ With a locked remote channel 1 works anyway. The messages of the remote, several
 | [A real Touchlink light](https://www.zigbee2mqtt.io/devices/E2490.html#touchlink) | a light with Touchlink, already on the same Zigbee network and within reach | yes | the simplest way if you have one; that light then obeys the remote until you take it out of the groups |
 | [DieserMerlin's integration](https://github.com/DieserMerlin/BILRESA-Zigbee-HA) | Zigbee2MQTT, HACS | not needed: three clicks change mode, in software. It can also follow the real channels | a panel to assign actions, much richer than our blueprint |
 | [kenwer's blueprint](https://github.com/kenwer/ha-e2490-bilresa-blueprint) | Zigbee2MQTT, or ZHA for brightness only | not used: two clicks change what the wheel controls | also colour temperature and hue |
+| [An ESP32-C6 board that plays the light](https://github.com/tdamsma/ikea-bilresa-e2490#touchlink-to-a-non-ikea-target-works) | the board, and firmware to build | yes, but outside Zigbee2MQTT: the remote makes a small network of its own | tdamsma did it, and explains it step by step |
 | Matter over Thread | a Thread border router and a Matter controller | yes, from the start | the official way, with firmware updates; [tdamsma measured it in detail](https://github.com/tdamsma/ikea-bilresa-e2490) |
 
 As far as we know, nobody else has unlocked the channels with the coordinator alone. If you know of someone, [open an issue](https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/issues) and we will link them here.
