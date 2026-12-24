@@ -18,8 +18,6 @@ body:
         - The remote is found, but no channel is unlocked
         - The remote is never found
         - The extension does not start
-    validations:
-      required: true
   - type: input
     id: coordinator
     attributes:

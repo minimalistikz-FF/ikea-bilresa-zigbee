@@ -31,7 +31,7 @@ The IKEA BILRESA scroll wheel (E2490) can control three things, one for each LED
 | A Silicon Labs Zigbee coordinator that you can touch with the remote | SONOFF Dongle Plus V2 (ZBDongle-E, EFR32MG21) |
 | **EmberZNet 8.2.2** on the coordinator | [build by Nerivec](https://github.com/Nerivec/silabs-firmware-builder/releases/tag/v2025.6.2-update1) |
 | Zigbee2MQTT with the `ember` driver | 2.14.4 |
-| Home Assistant, only for the blueprint | 2024.10 and 2026.12 |
+| Home Assistant, only for the blueprint | 2024.10 and 2026.12, with a simulated remote |
 
 This is the only setup tested so far. [Tell us about yours](#compatibility).
 
