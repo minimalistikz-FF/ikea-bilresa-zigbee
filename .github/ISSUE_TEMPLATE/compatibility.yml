@@ -1,0 +1,61 @@
+name: Compatibility report
+description: Tell others whether the unlock works with your coordinator, also if it failed
+title: "Compatibility: <coordinator> with EmberZNet <version>"
+labels: [compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. One minute is enough, and a report of something that does not work is just as useful.
+        Please leave out names, addresses and keys of your network.
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - All three channels unlocked
+        - Only channel 1, or channels 1 and 2
+        - The remote is found, but no channel is unlocked
+        - The remote is never found
+        - The extension does not start
+    validations:
+      required: true
+  - type: input
+    id: coordinator
+    attributes:
+      label: Coordinator
+      placeholder: SONOFF Dongle Plus V2 (ZBDongle-E)
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: EmberZNet version of the coordinator
+      description: "In Zigbee2MQTT: Settings, About, under Coordinator"
+      placeholder: 8.2.2 [GA]
+    validations:
+      required: true
+  - type: input
+    id: zigbee2mqtt
+    attributes:
+      label: Zigbee2MQTT version
+      placeholder: 2.14.4
+    validations:
+      required: true
+  - type: input
+    id: remote
+    attributes:
+      label: Firmware of the remote
+      description: "In Zigbee2MQTT: the page of the remote, under Firmware. Leave it empty if you do not see it."
+      placeholder: 1.8.5
+  - type: checkboxes
+    id: pairing
+    attributes:
+      label: Pairing
+      options:
+        - label: I also paired the remote with Zigbee from scratch with this firmware of the coordinator
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: If it did not work, paste what the Zigbee2MQTT log says from "BILRESA unlock" on.

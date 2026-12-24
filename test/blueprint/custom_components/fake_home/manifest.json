@@ -1,0 +1,1 @@
+{ "domain": "fake_home", "name": "Fake home for the blueprint tests", "version": "1.0.0", "documentation": "https://github.com/minimalistikz-FF/ikea-bilresa-zigbee", "codeowners": [], "requirements": [], "iot_class": "calculated" }

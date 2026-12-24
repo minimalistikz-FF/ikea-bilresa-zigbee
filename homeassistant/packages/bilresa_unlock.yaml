@@ -1,0 +1,37 @@
+# Optional: unlock the channels of an IKEA BILRESA scroll wheel from Home Assistant, with the instructions in a notification.
+# https://github.com/minimalistikz-FF/ikea-bilresa-zigbee (MIT)
+#
+# It needs extension/bilresa-unlock.js in Zigbee2MQTT. Copy this file to <config>/packages/ and, if you do not use packages yet, add to
+# configuration.yaml:
+#   homeassistant:
+#     packages: !include_dir_named packages
+# Then restart Home Assistant and run the script "BILRESA: unlock the channels". If your Zigbee2MQTT base topic is not "zigbee2mqtt", change it below.
+script:
+  bilresa_unlock:
+    alias: "BILRESA: unlock the channels"
+    description: For 20 minutes the Zigbee coordinator answers like a bulb, so a BILRESA scroll wheel can bind channels 1, 2 and 3.
+    icon: mdi:numeric-3-box-multiple-outline
+    mode: single
+    sequence:
+      - action: mqtt.publish
+        data:
+          topic: zigbee2mqtt/bilresa_unlock/start
+          payload: "20"
+
+automation:
+  - id: bilresa_unlock_progress
+    alias: "BILRESA: unlock progress"
+    description: Shows in a notification what to do next while the channels are being unlocked.
+    mode: queued
+    max: 20
+    triggers:
+      - trigger: mqtt
+        topic: zigbee2mqtt/bilresa_unlock
+    conditions:
+      - "{{ trigger.payload_json is mapping and 'message' in trigger.payload_json }}"
+    actions:
+      - action: persistent_notification.create
+        data:
+          notification_id: bilresa_unlock
+          title: BILRESA unlock
+          message: "{{ trigger.payload_json.message[0] | upper }}{{ trigger.payload_json.message[1:] }}"

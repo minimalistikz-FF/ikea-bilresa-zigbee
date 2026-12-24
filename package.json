@@ -1,0 +1,14 @@
+{
+  "name": "ikea-bilresa-zigbee",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unlock all three channels of the IKEA BILRESA scroll wheel (E2490) in Zigbee2MQTT, without a bulb",
+  "license": "MIT",
+  "repository": "github:minimalistikz-FF/ikea-bilresa-zigbee",
+  "scripts": {
+    "test": "node test/test-unlock.js && node test/test-wheel-tuning.js"
+  },
+  "devDependencies": {
+    "zigbee-herdsman": "^11.3.0"
+  }
+}

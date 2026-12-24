@@ -1,0 +1,53 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  library:
+    name: Extension, newest zigbee-herdsman
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+
+  zigbee2mqtt:
+    name: Extension, Zigbee2MQTT ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["2.14.4", latest]
+    steps:
+      - uses: actions/checkout@v7
+      - run: >-
+          docker run --rm --network none -v "$PWD:/w:ro" -e NODE_PATH=/app/node_modules
+          --entrypoint sh ghcr.io/koenkk/zigbee2mqtt:${{ matrix.version }}
+          -c "node /w/test/test-unlock.js && node /w/test/test-wheel-tuning.js"
+
+  blueprint:
+    name: Blueprint, Home Assistant ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["2024.10", stable]
+    steps:
+      - uses: actions/checkout@v7
+      - run: >-
+          docker run --rm --init --network none -v "$PWD:/w:ro"
+          --entrypoint python3 ghcr.io/home-assistant/home-assistant:${{ matrix.version }}
+          /w/test/blueprint/run.py
