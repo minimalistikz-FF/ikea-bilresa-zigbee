@@ -50,7 +50,7 @@ This is the only setup tested so far. [Tell us about yours](#compatibility).
 
 1. Open the battery compartment: there is a small button inside. Stay near the coordinator and away from other Zigbee devices.
 2. **Hold it for about 10 seconds.** The LEDs blink red. Let go when they pulse amber: the remote is reset, and in Matter mode.
-3. In Zigbee2MQTT open *Permit join*, if you can only for the coordinator.
+3. In Zigbee2MQTT turn on *Permit join*. If you can choose, only for the coordinator.
 4. **Press it 4 times quickly.** The first LED blinks amber.
 5. **Press it 8 times quickly.** The LEDs go off. There is no other sign that it worked.
 6. Wait until the remote appears in Zigbee2MQTT. It can take a few minutes, or a few attempts from point 2.
@@ -92,9 +92,9 @@ That is all: the front button now switches channel.
 Keep the *Logs* page open while you do it: the extension writes there what it sees and what to do next.
 
 ```text
-BILRESA unlock: Living Room Remote found (-39 dBm). Hold it still until the LED stops blinking.
-BILRESA unlock: Living Room Remote: channel 1 unlocked. For channel 2, press the small button 4 times again, ...
-BILRESA unlock: Living Room Remote: channel 3 unlocked. All done: the button on the front now switches channel.
+BILRESA unlock: Remote found (-39 dBm). Hold it still until the LED stops blinking.
+BILRESA unlock: Remote: channel 1 unlocked. For channel 2, press the small button 4 times ...
+BILRESA unlock: Remote: channel 3 unlocked. All done: the button on the front now switches channel.
 ```
 
 If you stop halfway and start it again, begin from channel 1 again. When you have finished you can remove the extension, or leave it: it sleeps until you call it.
@@ -167,7 +167,7 @@ It cannot work with Texas Instruments coordinators (`zstack`) or with ZHA: the e
 | `did not come back to the network` | The remote was offline. Batteries out for 10 seconds, check that a click shows up, 4 presses again. |
 | The first LED blinks again instead of the second | The front button came too late, and channel 1 was bound again. No harm done: 4 presses, then the front button at once. |
 | A real light blinks | The remote found that one instead. Switch off the Touchlink lights nearby. |
-| The pages of the extension are not there | `enable_external_js` is off, or Zigbee2MQTT has not been restarted. |
+| There is no *External Extensions* page | *Enable external JS* is off, or Zigbee2MQTT has not been restarted. |
 
 More in [docs/troubleshooting.md](docs/troubleshooting.md).
 
