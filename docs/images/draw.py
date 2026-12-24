@@ -1,16 +1,21 @@
-"""Draws the pictures of the guide, each in a light and a dark version, next to this file:
+"""Draws the pictures of this repository next to this file:
 
     python docs/images/draw.py
 
-All shapes are original. The position of the small button inside the battery compartment is only indicative.
+The two sheets of the guide come in a light and a dark version. The opening picture and the social preview have a colour of their own, that of the LEDs.
+All shapes and letters are original. The position of the small button inside the battery compartment is only indicative.
 """
 from math import cos, pi, sin
 from pathlib import Path
+
+from letters import letters
 
 THEMES = {
     "light": {"ink": "#141414", "paper": "#ffffff", "shade": "#dcdcd7", "faint": "#a9a9a3", "amber": "#f5a000", "red": "#dc3626"},
     "dark": {"ink": "#eef1f4", "paper": "#161b22", "shade": "#3b434d", "faint": "#69727d", "amber": "#ffb327", "red": "#ff6a5a"},
 }
+POSTER = {"ink": "#000", "paper": "#fff", "shade": "#e4ddcb", "faint": "#000", "amber": "#ff8c00", "red": "#dc3626"}
+FIELD, LIGHT = "#ffb31a", "#fff0b8"
 LINE = 4
 
 STYLE = """
@@ -199,62 +204,123 @@ def unlock():
     return 720, "Four steps to unlock the three channels with the Zigbee coordinator", panels([click, channel(1), channel(2), channel(3)])
 
 
+def padlock(x, y, name):
+    return (
+        f'<g class="{name}"><path d="M{x - 13} {y - 8}V{y - 20}a13 13 0 0 1 26 0V{y - 8}" class="line" stroke-width="6"/>'
+        f'<rect x="{x - 22}" y="{y - 10}" width="44" height="34" rx="6" class="ink"/></g>'
+    )
+
+
+def pendant(x, y):
+    """Hangs from the top edge, and its light reaches the lower one; y is the lower edge of the shade."""
+    return (
+        f'<path d="M{x - 60} {y}L{x - 146} 600H{x + 146}L{x + 60} {y}Z" class="beam"/><path d="M{x - 27} {y}a27 27 0 0 0 54 0Z" class="amber"/>'
+        f'<path d="M{x} -10V{y - 62}" class="line"/><path d="M{x - 19} {y - 62}H{x + 19}L{x + 74} {y}H{x - 74}Z" class="paper"/>'
+    )
+
+
+def window(x, y):
+    """A window with a blind that comes down from its box, 150 by 190; x is the middle, y the top."""
+    slats = "".join(f'<path d="M{x - 62} {y + 34 + 19 * i}h124" class="line" stroke-width="3"/>' for i in range(-8, 5))
+    return (
+        f'<clipPath id="glass"><rect x="{x - 62}" y="{y + 12}" width="124" height="166"/></clipPath>'
+        f'<rect x="{x - 75}" y="{y}" width="150" height="190" rx="5" class="paper"/><path d="M{x} {y + 12}V{y + 178}M{x - 62} {y + 100}h124" class="line" stroke-width="3"/>'
+        f'<g clip-path="url(#glass)"><g class="slats"><rect x="{x - 64}" y="{y - 166}" width="128" height="290" class="shade"/>{slats}<path d="M{x - 64} {y + 122}h128" class="line" stroke-width="7"/></g></g>'
+        f'<rect x="{x - 62}" y="{y + 12}" width="124" height="166" class="line" stroke-width="3"/><rect x="{x - 69}" y="{y + 6}" width="138" height="16" rx="4" class="paper"/>'
+    )
+
+
+def speaker(x, y):
+    """98 by 190; x is the middle, y the top."""
+    return (
+        f'<g class="sound">{waves(x + 52, y + 96, 0, 0.92)}{waves(x - 52, y + 96, 180, 0.92)}</g><rect x="{x - 49}" y="{y}" width="98" height="190" rx="13" class="paper"/>'
+        f'<circle cx="{x}" cy="{y + 44}" r="17" class="shade"/><circle cx="{x}" cy="{y + 122}" r="36" class="shade"/><circle cx="{x}" cy="{y + 122}" r="14" class="paper"/>'
+    )
+
+
+def remote(x, y, scale):
+    """The remote with its three LEDs lit, each in its own group, and a mark on the wheel."""
+    leds = "".join(led(32 + 18 * i, 107, 5.4, ".") + f'<g class="led{i + 1}">{led(32 + 18 * i, 107, 5.4, "a")}</g>' for i in range(3))
+    return front(x, y, scale) + group(x, y, scale, f'<path d="M50 17v13" class="line mark" stroke-width="{7 / scale:.2f}"/>{leds}<circle cx="50" cy="133" r="13" class="line tap"/>')
+
+
+def stick(x, y):
+    """The Zigbee stick in the computer it belongs to; x, y is the top left corner of its body."""
+    return (
+        f'<rect x="{x - 62}" y="{y + 162}" width="194" height="64" rx="10" class="paper"/><path d="M{x - 38} {y + 205}h52" class="line"/><circle cx="{x + 108}" cy="{y + 205}" r="5" class="ink"/>'
+        + dongle(x, y, 1.6)
+    )
+
+
 def hero():
-    """One remote, three channels, no bulb: the coordinator is enough."""
-
-    def pendant(x, y):
-        rays = "".join(f'<path d="M{x + dx} {y + 78}l{dx * 0.34:.0f} {abs(26 - abs(dx) * 0.12):.0f}" class="ray" stroke-width="6"/>' for dx in (-58, -20, 20, 58))
-        return (
-            f'<g class="on1">{rays}<path d="M{x - 26} {y + 48}a26 26 0 0 0 52 0Z" class="amber"/></g><path d="M{x} {y - 58}V{y - 14}" class="line"/>'
-            f'<path d="M{x - 18} {y - 14}H{x + 18}L{x + 70} {y + 48}H{x - 70}Z" class="paper"/>'
-        )
-
-    def blind(x, y):
-        slats = "".join(f'<path d="M{x - 58} {y - 30 + 17 * i}H{x + 58}" class="line" stroke-width="3"/>' for i in range(4))
-        return (
-            f'<rect x="{x - 70}" y="{y - 58}" width="140" height="164" rx="4" class="paper"/><rect x="{x - 58}" y="{y - 30}" width="116" height="124" class="paper" stroke-width="3"/>'
-            f'<path d="M{x} {y - 30}V{y + 94}" class="line" stroke-width="3"/><g class="on2"><rect x="{x - 58}" y="{y - 46}" width="116" height="78" class="amber"/>{slats}</g>'
-            f'<rect x="{x - 64}" y="{y - 50}" width="128" height="14" rx="4" class="shade"/>'
-        )
-
-    def speaker(x, y):
-        return (
-            f'<rect x="{x - 48}" y="{y - 58}" width="96" height="164" rx="12" class="paper"/><circle cx="{x}" cy="{y - 22}" r="16" class="shade"/>'
-            f'<circle cx="{x}" cy="{y + 50}" r="34" class="shade"/><circle cx="{x}" cy="{y + 50}" r="13" class="paper"/>'
-            f'<g class="on3">{waves(x + 44, y + 24, 0, 0.95, "ray")}{waves(x - 44, y + 24, 180, 0.95, "ray")}</g>'
-        )
-
-    s = 2.0
-    x0, y0 = 500, 18
-    dots = [x0 + (32 + 18 * i) * s for i in range(3)]
-    top, turn, rows = y0 + 107 * s, y0 + 158 * s + 34, 470
-    routes = (
-        f'<path d="M{dots[0]} {top}V{turn - 14}q0 14 -14 14H214q-14 0 -14 14V{rows - 64}" class="line on1" stroke-width="3"/>'
-        f'<path d="M{dots[1]} {top}V{rows - 64}" class="line on2" stroke-width="3"/>'
-        f'<path d="M{dots[2]} {top}V{turn - 14}q0 14 14 14H986q14 0 14 14V{rows - 64}" class="line on3" stroke-width="3"/>'
+    """The whole story, twelve seconds: channels 2 and 3 are locked, the remote touches the stick, the LEDs light up one after the other, everything works."""
+    things = (
+        f'<g class="thing1">{pendant(690, 178)}</g><g class="thing2">{window(884, 150)}</g><g class="thing3">{speaker(1078, 150)}</g>'
+        + letters("1", 690, 470, 62, "middle") + letters("2", 884, 470, 62, "middle") + letters("3", 1078, 470, 62, "middle")
+        + padlock(944, 446, "lock2") + padlock(1138, 446, "lock3")
     )
-    lights = "".join(led(d, top, 9.5, ".") + f'<g class="on{i + 1}">{led(d, top, 9.5, "a")}</g>' for i, d in enumerate(dots))
-    numbers = "".join(text(x, rows - 62, 46, i + 1, "end") for i, x in enumerate((178, 578, 978)))
-    around = (
-        f'<path d="M{x0 - 30} {y0 + 150}A130 130 0 0 1 {x0 - 8} {y0 + 24}" class="line"/><path d="M{x0 - 27} {y0 + 38}l20 -15l5 25" class="line"/>'
-        f'<path d="M{x0 + 242} {y0 + 24}A130 130 0 0 1 {x0 + 264} {y0 + 150}" class="line"/><path d="M{x0 + 245} {y0 + 140}l19 11l16 -20" class="line"/>'
-    )
+    near = f'<g class="near">{waves(121, 122, -90, 1.0)}</g>'
+    body = stick(86, 268) + near + f'<g class="remote">{remote(164, 92, 2.6)}</g>' + things
+    return 600, "The remote touches the Zigbee stick, its three LEDs light up one after the other, and a lamp, a blind and a speaker start to work", body
+
+
+def social():
+    """The preview for links, 1280 by 640. It is turned into social.png with a browser."""
     body = (
-        front(x0, y0, s) + routes + lights + numbers + around
-        + bulb(210, 150, 1.45) + cross(210, 158, 92)
-        + dongle(930, 150, 1.45) + waves(905, 100, 180, 1.1) + tick(1070, 196, 1.5, 14)
-        + pendant(200, rows + 6) + blind(600, rows + 6) + speaker(1000, rows + 6)
+        letters("Three", 84, 204, 116) + letters("channels.", 84, 354, 116) + letters("No bulb.", 84, 504, 116)
+        + letters("IKEA BILRESA on Zigbee, with Zigbee2MQTT", 84, 580, 25)
+        + f'<g transform="translate(742 46) scale(.93)">{stick(86, 268)}<g class="near">{waves(121, 122, -90, 1.0)}</g>{remote(164, 92, 2.6)}</g>'
     )
-    return 600, "One remote with three channels: a lamp, a blind and a speaker. No bulb is needed to unlock them, only the Zigbee coordinator", body
+    return body
 
 
-TURNS = "".join(f".on{i + 1}{{animation:turn 9s {3 * i - 9}s infinite}}" for i in range(3)) + "@keyframes turn{0%,30%{opacity:1}35%,96%{opacity:.18}}"
+# Seconds of the opening picture: 0 locked, 1 to the stick, 2.2 to 4.4 the LEDs, 5 back, 5.6 lamp, 7.4 blind, 9.2 speaker, 11.4 to 12 locked again.
+STORY = """
+.remote,.mark,.tap,.led1,.led2,.led3,.lock2,.lock3,.thing2,.thing3,.beam,.slats,.sound,.near{animation:12s infinite both}
+.mark{transform-box:view-box;transform-origin:50px 50px;animation-name:mark;animation-timing-function:ease-in-out}
+.remote{animation-name:remote;animation-timing-function:ease-in-out}@keyframes remote{0%,7%,45%,100%{transform:translateX(96px)}14%,38%{transform:none}}
+@keyframes mark{0%,46%{transform:rotate(-120deg)}58%{transform:rotate(60deg)}62%{transform:rotate(60deg)}69%{transform:rotate(-60deg)}75%{transform:rotate(20deg)}78%{transform:rotate(20deg)}91%,95%{transform:rotate(170deg)}100%{transform:rotate(240deg)}}
+.led1{animation-name:led1}@keyframes led1{0%,60%{opacity:1}61%,95%{opacity:0}96%,100%{opacity:1}}
+.led2{animation-name:led2}@keyframes led2{0%,26%{opacity:0}27%,45%{opacity:1}46%,60%{opacity:0}61%,75%{opacity:1}76%,100%{opacity:0}}
+.led3{animation-name:led3}@keyframes led3{0%,35%{opacity:0}36%,45%{opacity:1}46%,75%{opacity:0}76%,95%{opacity:1}96%,100%{opacity:0}}
+.lock2{animation-name:lock2}@keyframes lock2{0%,26%{opacity:1;transform:none}30%,95%{opacity:0;transform:translateY(-26px)}96%{opacity:0;transform:none}100%{opacity:1}}
+.lock3{animation-name:lock3}@keyframes lock3{0%,35%{opacity:1;transform:none}39%,95%{opacity:0;transform:translateY(-26px)}96%{opacity:0;transform:none}100%{opacity:1}}
+.thing2{animation-name:thing2}@keyframes thing2{0%,26%{opacity:.3}29%,95%{opacity:1}100%{opacity:.3}}
+.thing3{animation-name:thing3}@keyframes thing3{0%,35%{opacity:.3}38%,95%{opacity:1}100%{opacity:.3}}
+.beam{animation-name:beam}@keyframes beam{0%,46%{opacity:.35}58%,95%{opacity:1}100%{opacity:.35}}
+.slats{animation-name:slats}@keyframes slats{0%,62%{transform:translateY(-112px)}69%{transform:translateY(50px)}75%,95%{transform:none}100%{transform:translateY(-112px)}}
+.sound{animation-name:sound}@keyframes sound{0%,76%{opacity:0}80%{opacity:1}83%{opacity:.4}86%{opacity:1}89%{opacity:.4}92%,95%{opacity:1}97%,100%{opacity:0}}
+.tap{transform-box:fill-box;transform-origin:center;animation-name:tap}@keyframes tap{0%,44%,48%,59%,63%,74%,78%,100%{opacity:0;transform:scale(1.35)}45%,60%,75%{opacity:1;transform:scale(.8)}}
+.near{animation-name:near}@keyframes near{0%,13%,39%,100%{opacity:0}16%{opacity:1}20%{opacity:.2}24%{opacity:1}29%{opacity:.2}33%{opacity:1}36%{opacity:.6}}
+"""
 
-for name, (height, title, body) in {"hero": hero(), "convert": convert(), "unlock": unlock()}.items():
+
+def save(name, width, height, title, style, body):
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img"><title>{title}</title>{f"<style>{style}</style>" if style else ""}'
+        f'<g stroke-width="{LINE}" stroke-linecap="round" stroke-linejoin="round">{body}</g></svg>\n'
+    )
+    Path(__file__).with_name(name).write_bytes(svg.encode())
+
+
+def field(width, height, corner):
+    return f'<rect width="{width}" height="{height}" rx="{corner}" fill="{FIELD}"/>'
+
+
+for name, (height, title, body) in {"convert": convert(), "unlock": unlock()}.items():
     for theme, colours in THEMES.items():
-        style = STYLE.format(**colours, motion=TURNS if name == "hero" else BLINK)
-        svg = (
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {height}" width="1200" height="{height}" role="img"><title>{title}</title><style>{style}</style>'
-            f'<g stroke-width="{LINE}" stroke-linecap="round" stroke-linejoin="round">{body}</g></svg>\n'
-        )
-        Path(__file__).with_name(f"{name}-{theme}.svg").write_bytes(svg.encode())
+        save(f"{name}-{theme}.svg", 1200, height, title, STYLE.format(**colours, motion=BLINK), body)
+
+still = f".beam{{fill:{LIGHT}}}.lock2,.lock3,.tap{{opacity:0}}"
+poster = still + STYLE.format(**POSTER, motion=STORY)
+height, title, body = hero()
+save("hero.svg", 1200, height, title, poster, field(1200, height, 28) + body)
+save("icon.svg", 64, 64, "BILRESA on Zigbee", STYLE.format(**POSTER, motion=""), field(64, 64, 14) + group(16, 5, 0.33, '<rect width="100" height="164" rx="50" class="paper"/><circle cx="50" cy="50" r="19" class="line"/>' + "".join(f'<circle cx="{26 + 24 * i}" cy="118" r="9" class="ink"/>' for i in range(3))))
+save("social.svg", 1280, 640, "Three channels. No bulb.", still + STYLE.format(**POSTER, motion=""), field(1280, 640, 0) + social())
+
+# The buttons of the README: the main one has the colour of the poster, the others follow the theme of the page.
+for name, label, width in (("unlock", "Unlock yours", 176), ("try", "Try the wheel", 178), ("blueprint", "Import the blueprint", 246)):
+    for theme in ("",) if name == "unlock" else ("-light", "-dark"):
+        ink = THEMES[theme[1:]]["ink"] if theme else "#000"
+        shape = f'<rect x="1.5" y="1.5" width="{width - 3}" height="49" rx="24.5" fill="{"none" if theme else FIELD}" stroke="{ink if theme else FIELD}" stroke-width="3"/>'
+        save(f"button-{name}{theme}.svg", width, 52, label, "", shape + letters(label, width / 2, 33, 15.5, "middle", ink))

@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IKEA BILRESA on Zigbee: three channels, no bulb</title>
+<meta name="description" content="Unlock channels 2 and 3 of the IKEA BILRESA scroll wheel on Zigbee without a Touchlink bulb: your Zigbee stick plays the bulb. For Zigbee2MQTT and Home Assistant.">
+<meta name="theme-color" content="#ffb31a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#322818" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://minimalistikz-ff.github.io/ikea-bilresa-zigbee/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://minimalistikz-ff.github.io/ikea-bilresa-zigbee/">
+<meta property="og:title" content="IKEA BILRESA on Zigbee: three channels, no bulb">
+<meta property="og:description" content="Channels 2 and 3 of the scroll wheel stay locked until it meets a Touchlink bulb. Here your Zigbee stick plays the bulb.">
+<meta property="og:image" content="https://minimalistikz-ff.github.io/ikea-bilresa-zigbee/images/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Three channels. No bulb. A remote with three lit LEDs touches a Zigbee stick.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="images/icon.svg">
+<link rel="preload" as="font" type="font/woff" href="images/letters.woff" crossorigin>
+<style>
+@font-face{font-family:"Round Pen";src:url(images/letters.woff) format("woff");font-display:swap}
+
+/* The room is the light of channel 1: the script turns --room and --text while the wheel turns. */
+:root{--room:#ffb31a;--text:#000;--led:#ff8c00;--shade:#e4ddcb;--pen:2.5px;--wide:clamp(1240px,76vw,1480px);--edge:clamp(18px,5vw,56px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--room:#322818;--text:#fff;color-scheme:dark}}
+@media (min-width:900px){:root{--pen:3.5px}}
+
+*{box-sizing:border-box}
+body{margin:0;overflow-x:clip;background:var(--room);color:var(--text);font:400 clamp(17px,.4vw + 14.5px,20px)/1.55 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,.pill,.say,.line,.word,svg text{font-family:"Round Pen","Avenir Next",Avenir,"Segoe UI",Roboto,Arial,sans-serif;font-weight:400}
+h1,h2,h3{margin:0;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(45px,12.9vw,76px)}
+h2{font-size:clamp(34px,5vw,64px)}
+h3{font-size:clamp(24px,2.2vw,30px);line-height:1.15}
+p{margin:0;max-width:34em}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:.09em}
+a:hover{text-decoration-thickness:.16em}
+:focus-visible{outline:3px solid var(--text);outline-offset:4px;border-radius:4px}
+code{font:.8em/1.5 ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
+main,footer{max-width:var(--wide);margin:auto;padding-inline:var(--edge)}
+
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:.35em 1.25em .3em;border:var(--pen) solid var(--text);border-radius:99px;background:none;color:var(--text);font-size:21px;line-height:1.1;text-align:center;text-decoration:none;cursor:pointer}
+.pill:focus-visible{border-radius:99px}
+.pill.full{background:var(--text);color:var(--room)}
+.pill:active{translate:0 2px}
+.pill[aria-disabled=true]{opacity:.45;cursor:default}
+.pills{display:flex;flex-wrap:wrap;gap:12px}
+
+/* Line art: what is on white paper keeps black lines, what stands in the room follows the light. */
+svg{display:block;overflow:visible}
+svg *{vector-effect:non-scaling-stroke}
+.paper,.shade,.led,.black{stroke:#000;stroke-width:var(--pen);stroke-linejoin:round;stroke-linecap:round}
+.paper{fill:#fff}.shade{fill:var(--shade)}.led{fill:var(--led)}.black{fill:none}.solid{fill:#000}
+.thin{stroke-width:calc(var(--pen)*.75)}
+.free{fill:none;stroke:var(--text);stroke-width:var(--pen);stroke-linejoin:round;stroke-linecap:round}
+.freesolid,svg text{fill:var(--text)}
+.glow{fill:var(--led);opacity:.32}
+
+.hero{display:grid;gap:26px;padding-block:34px 72px}
+.hero h1{margin-bottom:.32em}
+.demo{width:100%;max-width:470px;margin:auto}
+.scene{position:relative;width:100%;aspect-ratio:640/800}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.long{display:none}
+.thing{transition:opacity .4s}
+.locked .thing2:not(.open),.locked .thing3:not(.open){opacity:.36}
+.bulb{fill:color-mix(in srgb,#fff0b8 min(100%,var(--lit,.62)*170%),#5b5a52)}
+.rays{opacity:var(--lit,.62)}
+.slats{transform:translateY(calc(52px - var(--blind,30)*1.6px));transition:transform .9s cubic-bezier(.4,0,.3,1)}
+.lock{transition:opacity .3s .15s,transform .45s}
+.lock.open{opacity:0;transform:translateY(-26px)}
+.value{opacity:0;transition:opacity .3s .3s}
+.value.open{opacity:1}
+.under{stroke-width:calc(var(--pen)*2);transition:transform .35s cubic-bezier(.5,0,.2,1)}
+.sound path{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .2s}
+.sound path.on{opacity:1}
+.near{opacity:0;transition:opacity .3s}
+.holding .near{opacity:1}
+
+.remote{position:absolute;left:46.9%;top:40.6%;width:48.1%;aspect-ratio:106/162;transition:transform .8s cubic-bezier(.5,0,.2,1)}
+.holding .remote{transform:translateX(-40.4%)}
+.remote>svg{width:100%;height:100%}
+.on{opacity:0;transition:opacity .12s}
+.on.lit{opacity:1}
+.wheel{position:absolute;left:7.55%;top:4.94%;width:79.24%;aspect-ratio:1;border-radius:50%;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.wheel:active{cursor:grabbing}
+.wheel:focus-visible{outline:4px solid #000;outline-offset:1px;border-radius:50%}
+.mark{transform-origin:42px 42px;transform:rotate(var(--turn,0deg));stroke-width:calc(var(--pen)*1.9)}
+.turnme{transition:opacity .4s}
+.used .turnme{opacity:0}
+.front{position:absolute;left:13%;top:72.5%;width:68.4%;height:24%;padding:0;border:0;background:none;border-radius:10% 10% 50% 50%/10% 10% 90% 90%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.front::after{content:"";position:absolute;left:50%;top:44%;width:39%;aspect-ratio:1;translate:-50% -50%;border:var(--pen) dashed #000;border-radius:50%;opacity:.42;transition:scale .15s,opacity .15s}
+.front:hover::after,.front:focus-visible::after{opacity:1}
+.front:active::after{border-style:solid;opacity:1;scale:.8}
+.front:focus-visible{outline:none}
+.front:focus-visible::after{border-style:solid}
+
+.say{min-height:2.5em;margin:20px 0 14px;font-size:24px;line-height:1.22;text-wrap:balance}
+.wire{min-height:4.5em;margin-top:18px;font-size:16px;line-height:1.45}
+.wire code{display:block;font-size:14px}
+
+section{padding-block:clamp(44px,7vw,92px)}
+section>h2+p{margin-top:1.1em}
+.pills{margin-top:1.8em}
+.whole{white-space:nowrap}
+
+.talk{display:grid;grid-template-columns:1fr;gap:18px;margin:2.4em 0 2.2em;padding:0;list-style:none}
+.talk li{display:grid;justify-items:start;gap:7px}
+.talk .b{justify-items:end;text-align:right}
+.who{min-height:28px;padding-inline:64px 0;font-size:15px;line-height:1.4}
+.b .who{padding-inline:0 64px}
+.line{position:relative;min-width:104px;max-width:min(100%,17em);padding:.62em .95em .58em;border:var(--pen) solid #000;border-radius:1.15em;background:#fff;color:#000;font-size:clamp(21px,2.3vw,27px);line-height:1.22;text-align:left}
+.line::before,.line::after{content:"";position:absolute;top:100%;left:26px;width:28px;height:24px;background:#000;clip-path:polygon(0 0,100% 0,0 100%)}
+.line::after{top:calc(100% - 1px);left:calc(26px + var(--pen));width:calc(28px - var(--pen)*2.4);height:calc(24px - var(--pen)*2.4);background:#fff}
+.b .line::before,.b .line::after{left:auto;right:26px;scale:-1 1}
+.b .line::after{right:calc(26px + var(--pen))}
+.dots{letter-spacing:.16em}
+.talk .actors{display:none}
+
+.steps{display:grid;gap:52px;margin:3em 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:grid;align-content:start;gap:14px;counter-increment:s}
+.steps svg{width:min(100%,330px);height:auto;margin-bottom:8px}
+.steps h3::before{content:counter(s) ". "}
+
+dl{display:grid;gap:.35em 40px;margin:2.6em 0 0}
+.word{font-size:clamp(34px,4.6vw,56px);line-height:1.05}
+dd{margin:0 0 1.4em;max-width:33em;font-size:1.12em}
+
+.end{padding-block:clamp(40px,6vw,80px) clamp(56px,8vw,104px)}
+footer{padding-block:0 56px;font-size:16px}
+footer p+p{margin-top:.7em}
+
+@media (min-width:900px){
+  .hero{--title:clamp(84px,min(9.4vw,15.4vh),124px);--gap:clamp(28px,5vw,84px);--tall:clamp(440px,min(100svh - 236px,(min(100vw,var(--wide)) - var(--edge)*2 - var(--gap) - var(--title)*4.2)/.8),820px)}
+  h1{font-size:var(--title)}
+  .hero{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto;gap:0 var(--gap);padding-block:0 56px}
+  .words{align-self:end}
+  .cta{align-self:start;padding-bottom:9vh}
+  .demo{grid-area:1/2/3/3;width:max(var(--tall)*.8,min(470px,42vw));max-width:none;margin:0}
+  .scene{width:auto;height:var(--tall)}
+  .long{display:block}.short{display:none}
+  .say{margin-top:22px;font-size:23px}
+  .wire{min-height:4.2em}
+  .talk{grid-template-columns:170px minmax(0,1fr) 120px;gap:14px 40px;align-items:center;margin-block:3.4em 3em}
+  .talk li{grid-column:2}
+  .talk .actors{display:block;grid-area:1/1/span 7}
+  .talk .right{grid-area:1/3/span 7}
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,60px)}
+  dl{grid-template-columns:auto minmax(0,1fr);align-items:baseline}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  body{transition:background-color .35s,color .12s}
+  .blink{animation:blink .36s steps(1) infinite}
+  @keyframes blink{0%{opacity:1}50%{opacity:0}}
+  .sound.playing path{animation:sound 1.1s infinite}
+  .sound.playing path:nth-child(2){animation-delay:.12s}.sound.playing path:nth-child(3){animation-delay:.24s}
+  @keyframes sound{40%{transform:scale(1.07)}}
+  .shut{animation:shut .4s}
+  @keyframes shut{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  .turnme{animation:turnme 2.6s ease-in-out infinite;transform-origin:42px 42px}
+  @keyframes turnme{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <div class="words">
+    <h1>Three channels. No&nbsp;bulb.</h1>
+    <p>The IKEA BILRESA scroll wheel can drive three things. On Zigbee, two of them stay locked until it meets a Touchlink bulb. Here your Zigbee stick plays the bulb.</p>
+  </div>
+
+  <div class="demo">
+    <div class="scene locked" id="scene">
+      <svg viewBox="0 0 640 800" aria-hidden="true">
+        <g transform="translate(0 -14)">
+        <g class="thing">
+          <path class="free long" d="M110 -900V88"/>
+          <path class="free short" d="M110 28V88"/><path class="freesolid short" d="M80 14h60a30 17 0 0 1-60 0Z"/>
+          <path class="free rays" d="M155 166l22 8M137 187l13 19M110 195v24M83 187l-13 19M65 166l-22 8"/>
+          <path class="paper bulb" d="M83 150a27 27 0 0 0 54 0Z"/>
+          <path class="paper" d="M91 88H129L184 150H36Z"/>
+        </g>
+        <g class="thing thing2" data-for="2">
+          <clipPath id="glass"><rect x="268" y="52" width="124" height="166"/></clipPath>
+          <rect class="paper" x="255" y="40" width="150" height="190" rx="5"/>
+          <path class="black thin" d="M330 52V218M268 140h124"/>
+          <g clip-path="url(#glass)"><g class="slats">
+            <rect class="shade" x="266" y="-126" width="128" height="290"/>
+            <path class="black thin" d="M268 -78h124M268 -59h124M268 -40h124M268 -21h124M268 -2h124M268 17h124M268 36h124M268 55h124M268 74h124M268 93h124M268 112h124M268 131h124M268 150h124"/>
+            <path class="black" d="M266 162h128" style="stroke-width:calc(var(--pen)*1.7)"/>
+          </g></g>
+          <rect class="black thin" x="268" y="52" width="124" height="166"/>
+          <rect class="paper" x="261" y="46" width="138" height="16" rx="4"/>
+        </g>
+        <g class="thing thing3" data-for="3">
+          <g class="sound" id="sound">
+            <g><path class="free" d="M595 126a19 19 0 0 1 0 20"/><path class="free" d="M607 117a35 35 0 0 1 0 38"/><path class="free" d="M619 107a52 52 0 0 1 0 58"/></g>
+            <g><path class="free" d="M465 126a19 19 0 0 0 0 20"/><path class="free" d="M453 117a35 35 0 0 0 0 38"/><path class="free" d="M441 107a52 52 0 0 0 0 58"/></g>
+          </g>
+          <rect class="paper" x="481" y="40" width="98" height="190" rx="13"/>
+          <circle class="shade" cx="530" cy="84" r="17"/><circle class="shade" cx="530" cy="162" r="36"/><circle class="paper" cx="530" cy="162" r="14"/>
+        </g>
+        <g font-size="75" text-anchor="middle"><text x="76" y="300">1</text><text x="296" y="300">2</text><text x="496" y="300">3</text></g>
+        <g font-size="36"><text class="value open" id="v1" x="100" y="300">62%</text><text class="value" data-for="2" id="v2" x="324" y="300">70%</text><text class="value" data-for="3" id="v3" x="524" y="300">30%</text></g>
+        <g class="lock" data-for="2"><path class="free" d="M334 270V258a13 13 0 0 1 26 0V270" style="stroke-width:calc(var(--pen)*1.5)"/><rect class="freesolid" x="325" y="268" width="44" height="34" rx="6"/></g>
+        <g class="lock" data-for="3"><path class="free" d="M534 270V258a13 13 0 0 1 26 0V270" style="stroke-width:calc(var(--pen)*1.5)"/><rect class="freesolid" x="525" y="268" width="44" height="34" rx="6"/></g>
+        <path class="free under" id="under" d="M52 322h126"/>
+        </g>
+        <g id="stick" style="cursor:pointer">
+          <rect class="paper" x="30" y="690" width="205" height="72" rx="11"/><path class="black" d="M56 736h56"/><circle class="solid" cx="208" cy="736" r="5"/>
+          <rect class="paper" x="120.5" y="412" width="24" height="95" rx="12"/><rect class="shade" x="114" y="496" width="37" height="27" rx="5"/>
+          <rect class="paper" x="112" y="655" width="41" height="49"/><path class="black" d="M124 676v12M141 676v12"/>
+          <rect class="paper" x="95" y="520" width="75" height="146" rx="12"/><circle class="solid" cx="132.5" cy="549" r="6"/>
+        </g>
+        <g class="near"><path class="free" d="M120 391a19 19 0 0 1 25 0"/><path class="free" d="M109 379a36 36 0 0 1 47 0"/><path class="free" d="M98 367a53 53 0 0 1 69 0"/></g>
+      </svg>
+      <div class="remote">
+        <svg viewBox="0 0 106 162" aria-hidden="true">
+          <rect class="shade" x="6" y="4" width="100" height="158" rx="50"/><rect class="paper" width="100" height="158" rx="50"/>
+          <circle class="paper" cx="32" cy="107" r="5.4"/><circle class="paper" cx="50" cy="107" r="5.4"/><circle class="paper" cx="68" cy="107" r="5.4"/>
+          <g class="on lit" data-led="1"><circle class="glow" cx="32" cy="107" r="11"/><circle class="led" cx="32" cy="107" r="5.4"/></g>
+          <g class="on" data-led="2"><circle class="glow" cx="50" cy="107" r="11"/><circle class="led" cx="50" cy="107" r="5.4"/></g>
+          <g class="on" data-led="3"><circle class="glow" cx="68" cy="107" r="11"/><circle class="led" cx="68" cy="107" r="5.4"/></g>
+        </svg>
+        <div class="wheel" id="wheel" role="slider" tabindex="0" aria-label="Wheel of the remote. Arrow keys turn it, Enter clicks it" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" aria-valuetext="Light 62%">
+          <svg viewBox="0 0 84 84" aria-hidden="true">
+            <circle class="paper" cx="42" cy="42" r="42"/>
+            <g class="turnme"><path class="black" d="M55.5 20.4A25.5 25.5 0 0 1 66.3 49.8M60.3 45.6L66.3 49.8L70 43.6M28.5 20.4A25.5 25.5 0 0 0 17.7 49.8M23.7 45.6L17.7 49.8L14 43.6"/></g>
+            <path class="black mark" d="M42 7v11"/>
+          </svg>
+        </div>
+        <button class="front" id="front" type="button" aria-label="Front button of the remote"></button>
+      </div>
+    </div>
+    <div class="panel">
+      <p class="say" id="say" aria-live="polite">Turn the wheel. Channel 1 is the light of this page.</p>
+      <button class="pill" id="hold" type="button">Hold it against the stick</button>
+      <p class="wire">What arrives over MQTT:<code id="wire">nothing yet</code></p>
+    </div>
+  </div>
+
+  <div class="cta pills">
+    <a class="pill full" href="https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/blob/main/docs/unlock.md">Unlock yours</a>
+    <a class="pill" href="https://github.com/minimalistikz-FF/ikea-bilresa-zigbee">Star it on GitHub</a>
+  </div>
+</div>
+
+<section>
+  <h2>It only has to say it is a light</h2>
+  <p>A channel opens when a bulb answers the remote and joins its group. The stick can give the same answers. This is the real conversation for channel 1, with the times we measured.</p>
+  <ol class="talk">
+    <li class="actors" aria-hidden="true">
+      <svg viewBox="0 0 106 162"><rect class="shade" x="6" y="4" width="100" height="158" rx="50"/><rect class="paper" width="100" height="158" rx="50"/><circle class="paper" cx="50" cy="50" r="42"/><path class="black" d="M50 15v11" style="stroke-width:calc(var(--pen)*1.6)"/><circle class="glow" cx="32" cy="107" r="11"/><circle class="led" cx="32" cy="107" r="5.4"/><circle class="paper" cx="50" cy="107" r="5.4"/><circle class="paper" cx="68" cy="107" r="5.4"/></svg>
+    </li>
+    <li><span class="line">Is there a light here?</span><span class="who">The remote, 12:19:52</span></li>
+    <li class="b"><span class="line">Yes. I can be dimmed, and I am already on your network.</span><span class="who">The stick</span></li>
+    <li><span class="line">Which one are you? Blink for me.</span><span class="who">The remote, 12:19:53</span></li>
+    <li class="b"><span class="line dots">...</span><span class="who">The stick has no bulb to blink. The remote does not mind.</span></li>
+    <li><span class="line">Join group 21658.</span><span class="who">The remote, 12:19:55</span></li>
+    <li class="b"><span class="line">Done.</span><span class="who">The stick</span></li>
+    <li class="actors right" aria-hidden="true">
+      <svg viewBox="0 0 80 296"><rect class="paper" x="27" y="2" width="24" height="126" rx="12"/><rect class="shade" x="20.500" y="118" width="37" height="27" rx="5"/><rect class="paper" x="18.500" y="277" width="41" height="42"/><path class="black" d="M30 298v10M48 298v10"/><rect class="paper" x="2" y="142" width="75" height="146" rx="12"/><circle class="solid" cx="39" cy="171" r="6"/></svg>
+    </li>
+  </ol>
+  <p>Four seconds, and the channel is open. Nothing stays in the stick: no group, no bulb. <a href="https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/blob/main/docs/how-it-works.md">The whole story, byte by byte</a></p>
+</section>
+
+<section>
+  <h2>Do it with yours</h2>
+  <p>Still on Matter? <a href="https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/blob/main/docs/matter-to-zigbee.md">Move the remote to Zigbee first</a>, then come back here.</p>
+  <ol class="steps">
+    <li>
+      <svg viewBox="26 0 300 190" aria-hidden="true">
+        <rect class="paper" x="52" y="20" width="196" height="126" rx="9"/><rect class="black thin" x="65" y="33" width="170" height="100" rx="3"/><path class="shade" d="M26 160H274L264 175H36Z"/>
+        <path class="shade" d="M120 48h42l20 20v52h-62Z"/><path class="black thin" d="M162 48v20h20M133 82h34M133 94h38M133 106h24"/>
+      </svg>
+      <h3>Load one file</h3>
+      <p>In Zigbee2MQTT, paste <a class="whole" href="https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/blob/main/extension/bilresa-unlock.js">bilresa-unlock.js</a> as an external extension. It listens for 20 minutes, then goes back to sleep.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 300 190" aria-hidden="true">
+        <rect class="paper" x="14" y="8" width="13" height="66" rx="6.500"/><rect class="shade" x="10" y="64" width="21" height="16" rx="3"/><rect class="paper" x="9" y="146" width="23" height="28"/><path class="black thin" d="M16 158v7M25 158v7"/><rect class="paper" x="1" y="78" width="39" height="74" rx="7"/><circle class="solid" cx="20.500" cy="93" r="3.500"/>
+        <g transform="translate(44 6) scale(1.1)"><rect class="shade" x="6" y="4" width="100" height="158" rx="50"/><rect class="paper" width="100" height="158" rx="50"/><rect class="shade" x="17" y="27" width="66" height="107" rx="9"/><rect class="paper" x="30" y="47" width="9" height="6"/><rect class="paper" x="23" y="52" width="23" height="74" rx="3"/><path class="black thin" d="M30 68h9M34.500 63.500v9M30 116h9"/><rect class="paper" x="61" y="126" width="9" height="6"/><rect class="paper" x="54" y="52" width="23" height="74" rx="3"/><path class="black thin" d="M61 110h9M65.500 105.500v9M61 62h9"/><circle class="solid" cx="50" cy="38" r="4.500"/></g>
+        <circle class="black thin" cx="99" cy="47.800" r="11"/><path class="black thin" d="M110 50.200L154 60"/><path class="free thin" d="M160 61.300L189 67.700"/><circle class="paper" cx="232" cy="75" r="44"/><circle class="shade" cx="232" cy="93" r="14"/><path class="solid" d="M232 91l-11-16h6.500V48h9v27h6.500Z"/>
+        <text x="232" y="172" font-size="50" text-anchor="middle">4x</text>
+      </svg>
+      <h3>Hold it against the stick</h3>
+      <p>Press the small button in the battery compartment 4 times, and for channels 2 and 3 also the front button. When the LED stops blinking, the channel is open. In our test all three took about two minutes.</p>
+    </li>
+    <li>
+      <svg viewBox="10 0 300 190" aria-hidden="true">
+        <path class="free" d="M118 162C118 128 50 146 50 112M150 160V112M182 162C182 128 250 146 250 112"/>
+        <path class="free" d="M50 0V34"/><path class="paper" d="M35 72a15 15 0 0 0 30 0Z" style="fill:#fff0b8"/><path class="paper" d="M40 34H60L90 72H10Z"/>
+        <rect class="paper" x="112" y="10" width="76" height="92" rx="4"/><rect class="shade" x="120" y="18" width="60" height="42"/><path class="black thin" d="M120 28h60M120 39h60M120 50h60M150 60v34"/><rect class="black thin" x="120" y="18" width="60" height="76"/>
+        <rect class="paper" x="225" y="10" width="50" height="92" rx="8"/><circle class="shade" cx="250" cy="31" r="8"/><circle class="shade" cx="250" cy="69" r="18"/><circle class="paper" cx="250" cy="69" r="7"/>
+        <circle class="led" cx="118" cy="172" r="10"/><circle class="led" cx="150" cy="172" r="10"/><circle class="led" cx="182" cy="172" r="10"/>
+      </svg>
+      <h3>Choose what they do</h3>
+      <p>Import the blueprint into Home Assistant and pick a light, a cover or a media player for each channel. The wheel starts from the real value, so nothing jumps.</p>
+    </li>
+  </ol>
+  <div class="pills">
+    <a class="pill full" href="https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/blob/main/docs/unlock.md">Open the guide</a>
+    <a class="pill" href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fminimalistikz-FF%2Fikea-bilresa-zigbee%2Fblob%2Fmain%2Fhomeassistant%2Fblueprints%2Fbilresa_three_channels.yaml">Import the blueprint</a>
+  </div>
+</section>
+
+<section>
+  <h2>Will it work with yours?</h2>
+  <dl>
+    <dt class="word">Yes</dt>
+    <dd>With what we tested: a SONOFF Dongle Plus V2 (ZBDongle-E) on EmberZNet 8.2.2, Zigbee2MQTT 2.14.4, and an E2490 with firmware 1.8.5.</dd>
+    <dt class="word">No</dt>
+    <dd>With EmberZNet 7.4.4, with Texas Instruments sticks, or with ZHA. <a href="https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/blob/main/docs/other-ways.md">There are other ways</a></dd>
+    <dt class="word">Maybe</dt>
+    <dd>With any other Silicon Labs stick or firmware. Nobody has told us yet. <a href="https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/issues/new?template=compatibility.yml">Be the first</a>, also if it fails.</dd>
+  </dl>
+</section>
+
+<section class="end">
+  <h2>Did it save you a bulb?</h2>
+  <p>A star helps the next person find it.</p>
+  <div class="pills"><a class="pill full" href="https://github.com/minimalistikz-FF/ikea-bilresa-zigbee">Star it on GitHub</a></div>
+</section>
+</main>
+
+<footer>
+  <p>Made by <a href="https://www.zornetta.com">www.zornetta.com</a>. Free to use, <a href="https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/blob/main/LICENSE">MIT license</a>.</p>
+  <p>Not affiliated with or endorsed by IKEA, which is a trademark of Inter IKEA Systems B.V. The Zigbee mode of this remote is unofficial, and a future firmware could remove it.</p>
+</footer>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const all = (what) => document.querySelectorAll(what);
+const scene = $('scene'), wheel = $('wheel');
+const between = (n, low, high) => Math.min(high, Math.max(low, n));
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// What the three channels drive, with the steps of the Home Assistant blueprint: 6% for a light, 4% for a cover, 2% for a volume.
+const dark = matchMedia('(prefers-color-scheme: dark)');
+const light = {on: true, value: dark.matches ? 12 : 62};
+const blind = {value: 70, target: 70, timer: 0};
+const speaker = {on: false, value: 30};
+
+// The remote: one level for all the channels, 14 for each notch, and a click that says on and off in turn.
+let level = 141, clickSaysOn = false, channel = 1, open = 1, blinking = 0, busy = false, angle = 0, rest = 0;
+
+// The room, from the lamp off to the lamp at its brightest.
+const ROOM = [[0, 21, 24, 29], [12, 50, 40, 24], [30, 110, 76, 20], [62, 255, 179, 26], [100, 255, 222, 130]];
+function room(value) {
+  const i = Math.max(1, ROOM.findIndex((stop) => stop[0] >= value));
+  const [a, b] = [ROOM[i - 1], ROOM[i]], t = (value - a[0]) / (b[0] - a[0]);
+  return [1, 2, 3].map((k) => Math.round(a[k] + (b[k] - a[k]) * t));
+}
+function luminance(rgb) {
+  const [r, g, b] = rgb.map((c) => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function show() {
+  const style = document.documentElement.style, lit = light.on ? light.value : 0, colour = room(lit);
+  // Black or white text, whichever reads better: at worst the contrast is 4.6 to 1.
+  const night = luminance(colour) < 0.179;
+  style.setProperty('--room', `rgb(${colour})`);
+  style.setProperty('--text', night ? '#fff' : '#000');
+  style.colorScheme = night ? 'dark' : 'light';
+  all('meta[name=theme-color]').forEach((meta) => { meta.content = `rgb(${colour})`; });
+  scene.style.setProperty('--lit', lit / 100);
+  scene.style.setProperty('--blind', blind.value);
+  scene.style.setProperty('--turn', `${angle}deg`);
+
+  scene.classList.toggle('locked', open < 3);
+  all('[data-for]').forEach((part) => part.classList.toggle('open', open >= part.dataset.for));
+  all('[data-led]').forEach((led) => {
+    const n = Number(led.dataset.led);
+    led.classList.toggle('blink', n === blinking);
+    led.classList.toggle('lit', n === blinking || (busy ? scene.classList.contains('holding') && n <= open && blinking !== 1 && !(blinking && n > blinking) : n === channel));
+  });
+  $('under').style.transform = `translateX(${[0, 220, 420][channel - 1]}px)`;
+  $('v1').textContent = light.on ? `${light.value}%` : 'off';
+  $('v2').textContent = `${blind.target}%`;
+  $('v3').textContent = `${speaker.value}%`;
+  $('sound').classList.toggle('playing', speaker.on);
+  all('#sound g').forEach((side) => [...side.children].forEach((arc, i) => arc.classList.toggle('on', speaker.on && speaker.value > [0, 34, 67][i])));
+
+  const [value, text] = [
+    [lit, light.on ? `Light ${light.value}%` : 'Light off'],
+    [blind.target, `Blind ${blind.target}% open`],
+    [speaker.value, `Speaker volume ${speaker.value}%, ${speaker.on ? 'playing' : 'paused'}`],
+  ][channel - 1];
+  wheel.setAttribute('aria-valuenow', value);
+  wheel.setAttribute('aria-valuetext', text);
+}
+
+const say = (text) => { $('say').textContent = text; };
+const send = (message) => {
+  const {action, ...others} = message;
+  $('wire').textContent = JSON.stringify({action, action_group: 21657 + channel, ...others}, null, 1).replace(/\n\s*/g, ' ');
+};
+
+function turn(notches) {
+  if (busy || !notches) return;
+  level = between(level + 14 * notches, 1, 255);
+  send({action: 'brightness_move_to_level', action_level: level});
+  if (channel === 1) {
+    if (light.on) light.value = between(light.value + 6 * notches, 3, 100);
+    else if (notches > 0) Object.assign(light, {on: true, value: between(6 * notches, 3, 100)});
+    if (open < 3 && !scene.classList.contains('used')) say('Now press the front button, to change channel.');
+  } else if (channel === 2) {
+    blind.target = between(blind.target + 4 * notches, 0, 100);
+    clearTimeout(blind.timer);
+    blind.timer = setTimeout(() => { blind.value = blind.target; show(); }, 400);
+  } else speaker.value = between(speaker.value + 2 * notches, 0, 100);
+  scene.classList.add('used');
+  show();
+}
+
+function click() {
+  if (busy) return;
+  send({action: clickSaysOn ? 'on' : 'off'});
+  clickSaysOn = !clickSaysOn;
+  if (channel === 1) light.on = !light.on;
+  else if (channel === 2) { clearTimeout(blind.timer); blind.value = blind.target = blind.target > 0 ? 0 : 100; }
+  else speaker.on = !speaker.on;
+  scene.classList.add('used');
+  show();
+}
+
+function change() {
+  if (busy) return;
+  if (open < 3) {
+    say('Nothing. Channels 2 and 3 are locked. Hold it against the stick.');
+    $('hold').classList.add('full');
+    all('.lock').forEach((lock) => { lock.classList.remove('shut'); void lock.getBoundingClientRect(); lock.classList.add('shut'); });
+    return;
+  }
+  channel = channel % 3 + 1;
+  say(['Channel 1, the light of this page.', 'Channel 2, the blind. It moves when the wheel stops.', 'Channel 3, the speaker. Click the wheel to play.'][channel - 1]);
+  show();
+}
+
+async function hold() {
+  if (busy) return;
+  if (open === 3) {
+    open = channel = 1;
+    $('hold').textContent = 'Hold it against the stick';
+    say('Locked again, as out of the box.');
+    return show();
+  }
+  busy = true;
+  $('hold').setAttribute('aria-disabled', 'true');
+  scene.classList.add('holding', 'used');
+  say('Remote: is there a light here?');
+  show();
+  await wait(1300);
+  say('Stick: yes, it is me.');
+  for (const n of [1, 2, 3]) {
+    blinking = n;
+    show();
+    await wait(1080);
+    blinking = 0;
+    open = n;
+    show();
+    if (n > 1) say(`Channel ${n} is open.`);
+    await wait(520);
+  }
+  scene.classList.remove('holding');
+  busy = false;
+  $('hold').removeAttribute('aria-disabled');
+  $('hold').classList.remove('full');
+  $('hold').textContent = 'Lock it again';
+  say('All open. Press the front button and turn. For real it takes about two minutes.');
+  show();
+}
+
+// Drag to turn, 20 degrees for a notch. A press without turning is a click.
+let last = null, moved = 0, pressed = 0;
+const direction = (event) => {
+  const box = wheel.getBoundingClientRect();
+  return Math.atan2(event.clientY - box.top - box.height / 2, event.clientX - box.left - box.width / 2) * 180 / Math.PI;
+};
+wheel.addEventListener('pointerdown', (event) => {
+  if (event.button) return;
+  wheel.setPointerCapture(event.pointerId);
+  last = direction(event);
+  moved = rest = 0;
+  pressed = event.timeStamp;
+});
+wheel.addEventListener('pointermove', (event) => {
+  if (last === null || busy) return;
+  const now = direction(event), step = (now - last + 540) % 360 - 180;
+  last = now;
+  angle += step;
+  rest += step;
+  moved += Math.abs(step);
+  const notches = Math.trunc(rest / 20);
+  rest -= notches * 20;
+  if (notches) turn(notches);
+  else show();
+});
+wheel.addEventListener('pointerup', (event) => {
+  if (last !== null && moved < 8 && event.timeStamp - pressed < 600) click();
+  last = null;
+});
+wheel.addEventListener('pointercancel', () => { last = null; });
+wheel.addEventListener('keydown', (event) => {
+  const notches = {ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 3, PageDown: -3, Home: -50, End: 50}[event.key];
+  if (notches) { angle += 20 * between(notches, -9, 9); turn(notches); }
+  else if ((event.key === 'Enter' || event.key === ' ') && !event.repeat) click();
+  else return;
+  event.preventDefault();
+});
+$('front').addEventListener('click', change);
+$('hold').addEventListener('click', hold);
+$('stick').addEventListener('click', () => { if (open < 3) hold(); });
+dark.addEventListener('change', () => { if (!scene.classList.contains('used')) { light.value = dark.matches ? 12 : 62; show(); } });
+show();
+</script>
+<noscript><style>.panel,.turnme{display:none}</style></noscript>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Compatibility
+
+| Remote | Coordinator | EmberZNet | Zigbee2MQTT | Result |
+| --- | --- | --- | --- | --- |
+| E2490, 1.8.5 | SONOFF Dongle Plus V2 (ZBDongle-E) | 8.2.2 | 2.14.4 | ✅ all three channels |
+| E2490, 1.8.5 | SONOFF Dongle Plus V2 (ZBDongle-E) | 7.4.4 | 2.14.4 | ❌ found, never bound |
+
+**Your setup is missing? [Report it](https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/issues/new?template=compatibility.yml), also if it failed.** It takes a minute and tells the next person whether to try.
+
+## The firmware of the coordinator
+
+The coordinator needs **EmberZNet 8.2.2**: here is [the build by Nerivec](https://github.com/Nerivec/silabs-firmware-builder/releases/tag/v2025.6.2-update1), with a file for each model. Before [updating the coordinator](https://www.zigbee2mqtt.io/guide/adapters/emberznet.html#firmware-flashing), make a backup of Zigbee2MQTT.
+
+EmberZNet 7.4.4 does not work: the remote is found, but the messages it sends to the coordinator never reach the computer ([zigbee-herdsman #1968](https://github.com/Koenkk/zigbee-herdsman/issues/1968)).
+
+## Nobody has tried yet
+
+- other Silicon Labs coordinators, such as Home Assistant Connect ZBT-1 and ZBT-2 or SMLIGHT SLZB-06M: there is an 8.2.2 build for them too
+- EmberZNet 9: [another user](https://github.com/Koenkk/zigbee-herdsman/issues/1968) receives Touchlink answers with 9.1.2, so there is hope
+- newer firmware on the remote (1.8.7, 1.9.15)
+- pairing from scratch with 8.2.2: our remotes were already paired
+- whether the channels survive a change of batteries
+
+## It cannot work
+
+- with Texas Instruments coordinators (`zstack`)
+- with ZHA
+
+The extension talks to the `ember` driver of Zigbee2MQTT. [Other ways to get there](other-ways.md)
+
+## Home Assistant
+
+Only the blueprint needs it. Automatic tests run it in Home Assistant 2024.10 and in the current version, with a simulated remote.
