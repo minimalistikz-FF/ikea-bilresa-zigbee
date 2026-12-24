@@ -86,11 +86,19 @@ For everything else, put your own actions on the wheel and on the click: the spe
 | [Compatibility](docs/compatibility.md) | what works, what does not, what nobody has tried |
 | [Other ways](docs/other-ways.md) | a real bulb, other projects, Matter: when they suit you better |
 
-## Thanks
+## New here, and found by others
 
-- u/Remarkable-Loquat-38, who [found the Zigbee mode](https://www.reddit.com/r/tradfri/comments/1plqavn/bilresa_on_zigbee/)
-- whoever wrote the [E2490 page of Zigbee2MQTT](https://www.zigbee2mqtt.io/devices/E2490.html), where the groups and the Touchlink steps come from
-- [tdamsma](https://github.com/tdamsma/ikea-bilresa-e2490), [DieserMerlin](https://github.com/DieserMerlin/BILRESA-Zigbee-HA) and [kenwer](https://github.com/kenwer/ha-e2490-bilresa-blueprint), for their measurements and their code in the open
-- [Nerivec](https://github.com/Nerivec/silabs-firmware-builder), for the coordinator firmware and the `ember` driver
+**New, as far as we know:** the coordinator you already have plays the light and unlocks the channels, with no bulb and no extra board. On 24 December 2026 we looked for anyone who had done it before, in more than 350 GitHub repositories that name this remote, in the Zigbee2MQTT documentation and in the Home Assistant forum, and found nobody. Do you know of someone? [Tell us](https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/issues), and we will link them here.
+
+**Found by others,** and this project builds on it:
+
+- the Zigbee mode of the remote: [u/Remarkable-Loquat-38](https://www.reddit.com/r/tradfri/comments/1plqavn/bilresa_on_zigbee/)
+- how a bulb unlocks the channels, and the group of each one: [andrei-lazarov](https://github.com/Koenkk/zigbee2mqtt.io/pull/5039), in the [E2490 page of Zigbee2MQTT](https://www.zigbee2mqtt.io/devices/E2490.html)
+- why Touchlink messages get lost in the coordinator, and which firmware lets them through: [2000one](https://github.com/Koenkk/zigbee-herdsman/issues/1968)
+- that firmware, and the `ember` driver of Zigbee2MQTT: [Nerivec](https://github.com/Nerivec/silabs-firmware-builder)
+- a board that plays the light, with every attempt written down, the failed ones too: [tdamsma](https://github.com/tdamsma/ikea-bilresa-e2490)
+- more measurements, and code in the open: [DieserMerlin](https://github.com/DieserMerlin/BILRESA-Zigbee-HA) and [kenwer](https://github.com/kenwer/ha-e2490-bilresa-blueprint)
+
+The code, the texts and the drawings here were made for this project. [Other blueprints and integrations](docs/other-ways.md) for this remote may suit you better than ours.
 
 [MIT license](LICENSE). Not affiliated with or endorsed by IKEA, which is a trademark of Inter IKEA Systems B.V. The Zigbee mode of this remote is unofficial and a future firmware could remove it. You use all of this at your own risk.

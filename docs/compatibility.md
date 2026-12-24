@@ -18,7 +18,7 @@ EmberZNet 7.4.4 does not work: the remote is found, but the messages it sends to
 ## Nobody has tried yet
 
 - other Silicon Labs coordinators, such as Home Assistant Connect ZBT-1 and ZBT-2 or SMLIGHT SLZB-06M: there is an 8.2.2 build for them too
-- EmberZNet 9: [another user](https://github.com/Koenkk/zigbee-herdsman/issues/1968) receives Touchlink answers with 9.1.2, so there is hope
+- EmberZNet 9: [2000one](https://github.com/Koenkk/zigbee-herdsman/issues/1968) receives Touchlink answers with 9.1.2, so there is hope
 - newer firmware on the remote (1.8.7, 1.9.15)
 - pairing from scratch with 8.2.2: our remotes were already paired
 - whether the channels survive a change of batteries

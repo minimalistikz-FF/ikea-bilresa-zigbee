@@ -75,7 +75,7 @@ If the remote receives the answer and does not choose the light, the extension i
 
 *Measured:* with EmberZNet 7.4.4 the scans arrive, but the messages sent directly to the coordinator do not, so the remote is found and never bound. With 8.2.2 they arrive.
 
-Somebody else met the same wall from the other side, scanning for lights with the coordinator, and got the same result: 7.4.4 and 8.0.2 no, 8.2.2 yes, and 9.1.2 yes ([zigbee-herdsman #1968](https://github.com/Koenkk/zigbee-herdsman/issues/1968)). We have not tried 8.0.2 or 9.1.2.
+2000one met the same wall from the other side, scanning for lights with the coordinator, and found out that the driver never sets the radio filter Touchlink needs. The versions agree with ours: 7.4.4 and 8.0.2 no, 8.2.2 yes, and 9.1.2 yes ([zigbee-herdsman #1968](https://github.com/Koenkk/zigbee-herdsman/issues/1968)). We have not tried 8.0.2 or 9.1.2.
 
 ## What stays afterwards
 
