@@ -255,7 +255,8 @@ class Unlock:
     async def quiet(self) -> list[Any]:
         """Listening off."""
         try:
-            return await self.listen(False)
+            async with asyncio.timeout(10):
+                return await self.listen(False)
         except Exception as error:  # noqa: BLE001 - the coordinator may be gone
             return [repr(error)]
 

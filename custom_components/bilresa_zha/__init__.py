@@ -12,6 +12,7 @@ ZHA already receives the wheel. What it lacks is added here, without touching it
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from importlib import import_module
 import logging
@@ -21,8 +22,7 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.config_entries import SIGNAL_CONFIG_ENTRY_CHANGED, ConfigEntry, ConfigEntryState
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP
-from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.core import HassJob, HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -70,7 +70,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, changed))
     entry.async_on_unload(async_track_time_interval(hass, bilresa.follow, timedelta(minutes=1)))
-    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, bilresa.stop_unlock))
+    # Not at the stop event: ZHA closes the coordinator then, and a command that meets it halfway never comes back
+    entry.async_on_unload(hass.async_add_shutdown_job(HassJob(bilresa.stop_unlock, "BILRESA unlock", cancel_on_shutdown=False)))
     await bilresa.follow()
     return True
 
@@ -128,7 +129,8 @@ class Bilresa:
             return
         for group in GROUPS:
             try:
-                status = await table.subscribe(group)
+                async with asyncio.timeout(10):
+                    status = await table.subscribe(group)
             except Exception as error:  # noqa: BLE001 - the coordinator may be going away; in a minute we try again
                 _LOGGER.debug("Group %s: %r", group, error)
                 return
@@ -220,7 +222,7 @@ class Bilresa:
             self.unlocking = Unlock(self.hass, self.app, self.name)
         await self.unlocking.open(minutes)
 
-    async def stop_unlock(self, _event=None) -> None:
+    async def stop_unlock(self) -> None:
         """End it early."""
         if self.unlocking is not None:
             await self.unlocking.close()

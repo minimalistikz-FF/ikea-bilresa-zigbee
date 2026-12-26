@@ -14,6 +14,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 import traceback
 
 HERE = pathlib.Path(__file__).parent
@@ -466,9 +467,12 @@ def one(part):
                 logging.getLogger(__name__).exception("test script")
                 test.check("the script got to the end", False, repr(error))
             test.check("nothing to complain about", not complaints.heard, complaints.heard)
+            begin = time.monotonic()
+            await hass.async_stop()
+            took = time.monotonic() - begin
+            test.check("Home Assistant stops at once, and leaves the radio at rest", took < 20 and test.at_rest(), (took, stick.filter, stick.policy, stick.passthrough))
             if all(test.results):
                 (config / "passed").write_text("yes")
-            await hass.async_stop()
 
         asyncio.get_running_loop().create_task(go())
         return hass
