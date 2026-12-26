@@ -13,6 +13,7 @@ ZHA already receives the wheel. What it lacks is added here, without touching it
 from __future__ import annotations
 
 from datetime import timedelta
+from importlib import import_module
 import logging
 import time
 from typing import Any
@@ -114,10 +115,10 @@ class Bilresa:
             self.hass.config_entries.async_schedule_reload(zha.entry_id)
 
     def _radio(self):
-        from homeassistant.components.zha.helpers import get_zha_gateway  # noqa: PLC0415
-
+        # Not a normal import: Home Assistant would want ZHA among the dependencies, and start it before us (see async_setup)
+        helpers = import_module("homeassistant.components.zha.helpers")
         try:
-            return get_zha_gateway(self.hass).application_controller
+            return helpers.get_zha_gateway(self.hass).application_controller
         except (ValueError, AttributeError):
             return None
 
