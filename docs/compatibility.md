@@ -17,6 +17,7 @@ EmberZNet 7.4.4 does not work: the remote is found, but the messages it sends to
 
 ## Nobody has tried yet
 
+- **ZHA**: there is [a direct port](zha.md) of what we tested, which has only passed its automatic tests, with a simulated coordinator and a simulated remote
 - other Silicon Labs coordinators, such as Home Assistant Connect ZBT-1 and ZBT-2 or SMLIGHT SLZB-06M: there is an 8.2.2 build for them too
 - EmberZNet 9: [2000one](https://github.com/Koenkk/zigbee-herdsman/issues/1968) receives Touchlink answers with 9.1.2, so there is hope
 - newer firmware on the remote (1.8.7, 1.9.15)
@@ -25,11 +26,10 @@ EmberZNet 7.4.4 does not work: the remote is found, but the messages it sends to
 
 ## It cannot work
 
-- with Texas Instruments coordinators (`zstack`)
-- with ZHA
+- with Texas Instruments coordinators (`zstack`, or ZNP in ZHA)
 
-The extension talks to the `ember` driver of Zigbee2MQTT. [Other ways to get there](other-ways.md)
+The extension talks to the `ember` driver of Zigbee2MQTT, the integration for ZHA to the same firmware through `bellows`. [Other ways to get there](other-ways.md)
 
 ## Home Assistant
 
-Only the blueprint needs it. Automatic tests run it in Home Assistant 2024.10 and in the current version, with a simulated remote.
+Only the blueprint needs it. Automatic tests run it in Home Assistant 2024.10 and in the current version, with a simulated remote. The version for ZHA needs 2026.12.

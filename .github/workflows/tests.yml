@@ -51,3 +51,35 @@ jobs:
           docker run --rm --init --network none -v "$PWD:/w:ro"
           --entrypoint python3 ghcr.io/home-assistant/home-assistant:${{ matrix.version }}
           /w/test/blueprint/run.py
+
+  zha:
+    name: ZHA, Home Assistant ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["2026.12.3", stable]
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 test/make_zha_blueprint.py --check
+      - run: >-
+          docker run --rm --init --network none -v "$PWD:/w:ro"
+          --entrypoint python3 ghcr.io/home-assistant/home-assistant:${{ matrix.version }}
+          /w/test/zha/run.py
+      - run: >-
+          docker run --rm --init --network none -v "$PWD:/w:ro"
+          --entrypoint python3 ghcr.io/home-assistant/home-assistant:${{ matrix.version }}
+          /w/test/blueprint/run.py --zha
+
+  hassfest:
+    name: Integration, as Home Assistant and HACS want it
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: home-assistant/actions/hassfest@master
+      - uses: hacs/action@main
+        with:
+          category: integration
+          ignore: brands

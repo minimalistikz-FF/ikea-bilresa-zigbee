@@ -15,8 +15,17 @@ from homeassistant.exceptions import HomeAssistantError
 GROUP = {1: 21658, 2: 21659, 3: 21660}
 
 
+HASS = []
+
+
 def deliver(topic, payload):
-    """A message from Zigbee2MQTT."""
+    """A message from Zigbee2MQTT, or the event that says the same on ZHA."""
+    if os.environ.get("ZHA") and not topic.endswith("bilresa_unlock"):
+        said = {key: payload[key] for key in ("action", "action_group", "action_level") if key in payload}
+        if "action_level" in said and said["action_level"] is None:
+            said["action_level"] = 255  # only Zigbee2MQTT says null
+        HASS[0].bus.async_fire("bilresa_zha_event", {"device_id": topic.removeprefix("zigbee2mqtt/"), **said})
+        return
     for callback in list(mqtt_trigger.TEST_SUBSCRIBERS.get(topic, [])):
         callback(ReceiveMessage(topic, json.dumps(payload), 0, False, topic, time.time()))
 
@@ -135,10 +144,10 @@ class Test:
         check("click on, then turn at once: starts from the brightness it came on with", light.commands == [80, 86, 92], light.commands)
         await light_at(True, 60)
         remote.click()
-        await sleep(0.1)
+        await sleep(0.9)
         await remote.turn(1)
         await sleep(0.7)
-        check("click off, then turn up at once: comes on from the bottom", light.commands == [0, 6], light.commands)
+        check("click off, then turn up: comes on from the bottom", light.commands == [0, 6], light.commands)
         check("no fades unless you ask for them", light.fades == {None}, light.fades)
 
     async def cover_at(self, position):
@@ -230,6 +239,44 @@ class Test:
         await remote.turn(-3, channel=2)
         await sleep(0.4)
         check("past the end and back: the way back counts at once", cover.commands == [88], cover.commands)
+
+    async def brushed(self):
+        """Pressing the button, the finger brushes the wheel: one notch arrives 0.2 to 0.4 seconds after the click."""
+        cover, light, remote, check, sleep = self.home["cover"], self.home["light"], self.remote, self.check, asyncio.sleep
+
+        await self.start(2)
+        await self.cover_at(100)
+        remote.click(2)
+        await sleep(0.27)
+        await remote.turn(1, channel=2)
+        await sleep(1.5)
+        check("cover: click to close and a brushed notch: it keeps closing", cover.commands == [0], cover.commands)
+        await self.cover_at(100)
+        remote.click(2)
+        await sleep(2.5)
+        remote.click(2)
+        await sleep(0.27)
+        await remote.turn(1, channel=2)
+        await sleep(1.5)
+        check("cover: click to stop and a brushed notch: it stays where it is", cover.commands == [0, "stop"], cover.commands)
+        await self.start(1)
+        await self.light_at(True, 60)
+        remote.click()
+        await sleep(0.27)
+        await remote.turn(1)
+        await sleep(1.5)
+        check("light: click off and a brushed notch: it stays off", light.commands == [0], light.commands)
+        await remote.turn(1)
+        await sleep(0.2)
+        check("light: the next notch switches it on from the bottom", light.commands == [0, 6], light.commands)
+        await self.light_at(True, 60)
+        remote.send(action="on_double")
+        await sleep(0.27)
+        await remote.turn(1)
+        await sleep(1)
+        check("light: two clicks and a brushed notch: nothing", not light.commands, light.commands)
+        await remote.turn(1)
+        check("light: the next notch is a plain notch", light.commands == [66], light.commands)
 
     async def short(self):
         """Covers must never get very short moves, unless you ask for them."""
@@ -473,6 +520,10 @@ class Test:
         heard = said()
         check("an action that lasts is never cut short by the next message", sorted(heard) == ["ends"] * 3 + ["starts"] * 3, heard)
         remote.click(2)
+        await sleep(0.27)
+        await remote.turn(1, channel=2)
+        check("a notch brushed while pressing the button: no action", not said())
+        await sleep(0.7)
         await remote.turn(-1, channel=2)
         check("nothing set: nothing happens", not said() and not light.commands)
         await remote.turn(1, channel=3)
@@ -541,6 +592,7 @@ class Test:
 
 
 async def async_setup(hass, config):
+    HASS.append(hass)
     home = hass.data["fake_home"] = {"published": [], "notes": []}
     complaints = Complaints()
     logging.getLogger().addHandler(complaints)

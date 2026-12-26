@@ -15,6 +15,8 @@ When the messages get through again, the first one brings together all the notch
 
 ## The fix
 
+**On ZHA** [the integration](zha.md) does it by itself. What follows is for Zigbee2MQTT.
+
 [`extras/bilresa-wheel-tuning.js`](../extras/bilresa-wheel-tuning.js) asks the coordinator for more room, and listens to the three groups from the start.
 
 | | Room for incoming group messages | Non-stop turning before losing any |

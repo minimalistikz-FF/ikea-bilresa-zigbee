@@ -10,6 +10,8 @@
 
 ## The blueprint
 
+This page is for Zigbee2MQTT. On ZHA, [the import button and the first steps are here](zha.md#use-it); the rest is the same.
+
 Each channel does what you want. Choose a device and it works at once, add [your own actions](#your-own-actions), or do both.
 
 [![Import the blueprint into Home Assistant](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fminimalistikz-FF%2Fikea-bilresa-zigbee%2Fblob%2Fmain%2Fhomeassistant%2Fblueprints%2Fbilresa_three_channels.yaml)
@@ -36,6 +38,8 @@ The steps and the limits are under *Fine tuning*. Two of them are there because 
 - **There is no fade between one brightness and the next.** On our dimmers a fade that starts before the last one has ended makes a flash. If yours do better, 0.3 seconds is smoother.
 
 **Why it does not jump.** The remote sends the level it has reached, not how far you have turned, and that level is one for all the channels. Copied to a light, it would make it jump at every change of channel. The blueprint counts the notches instead, and adds them to the real value of the device.
+
+**A notch right after a click does not count.** The finger that presses the button often brushes the wheel, and a notch arrives 0.2 to 0.4 seconds after the click. At our home it opened a cover that a click had just stopped, and switched lights back on. So the blueprint ignores the wheel for the first 0.6 seconds after a click. A turn you mean starts later than that, except when you switch a light on and dim it at once: there the notches count.
 
 **Keep the history small.** The helper changes at every message. If you do not want it in the database:
 

@@ -2,6 +2,7 @@
 
     docker run --rm --init --network none -v "$PWD:/w:ro" --entrypoint python3 ghcr.io/home-assistant/home-assistant:stable /w/test/blueprint/run.py
 
+With --zha it tests the blueprint for ZHA instead, with the events of the integration (test/zha/run.py checks that ZHA really gives those).
 The parts below run side by side, two for each processor, each in its own Home Assistant. To run only some of them, add their names.
 The examples come from docs/home-assistant.md: what is tested is what people copy.
 """
@@ -16,13 +17,14 @@ import subprocess
 import sys
 import tempfile
 
-PARTS = ["light", "ends", "cover", "short", "odd", "thermostat", "others", "own", "examples"]
+PARTS = ["light", "ends", "cover", "brushed", "short", "odd", "thermostat", "others", "own", "examples"]
 # these use the blueprint as Home Assistant rewrites it when somebody imports it, the others the file as it is
 IMPORTED = ["ends", "short", "odd", "thermostat", "own"]
 LIMIT = 150  # seconds for each part
+ZHA = "--zha" in sys.argv
 HERE = pathlib.Path(__file__).parent
 REPO = HERE.parent.parent
-BLUEPRINT = REPO / "homeassistant/blueprints/bilresa_three_channels.yaml"
+BLUEPRINT = REPO / "homeassistant/blueprints" / ("bilresa_three_channels_zha.yaml" if ZHA else "bilresa_three_channels.yaml")
 
 CONFIGURATION = """
 homeassistant: {name: Test, unit_system: metric, time_zone: UTC, latitude: 0, longitude: 0, elevation: 0, packages: !include_dir_named packages}
@@ -106,6 +108,13 @@ automation:
 """
 
 
+def for_zha(configuration):
+    """The same automations with the blueprint for ZHA: they ask for a device, not for a topic."""
+    if not ZHA:
+        return configuration
+    return configuration.replace("bilresa_three_channels.yaml", BLUEPRINT.name).replace('"topic": "zigbee2mqtt/', '"remote": "').replace("topic: zigbee2mqtt/", "remote: ")
+
+
 def examples():
     """The examples of the guide as a package: one automation and one text helper for each, on the topics "Example 1", "Example 2"..."""
     import yaml
@@ -142,11 +151,12 @@ def house(part):
     socket.socket.bind = lambda s, to: bind(s, (to[0], 0, *to[2:]) if isinstance(to, tuple) and to[1] == 8123 else to)
 
     os.environ["PART"] = part
+    os.environ["ZHA"] = "1" if ZHA else ""
     config = pathlib.Path(tempfile.mkdtemp())
-    (config / "configuration.yaml").write_text(CONFIGURATION, encoding="utf-8")
+    (config / "configuration.yaml").write_text(for_zha(CONFIGURATION), encoding="utf-8")
     shutil.copytree(HERE / "custom_components", config / "custom_components")
     shutil.copytree(REPO / "homeassistant/packages", config / "packages")
-    (config / "packages/examples.yaml").write_text(examples(), encoding="utf-8")
+    (config / "packages/examples.yaml").write_text(for_zha(examples()), encoding="utf-8")
     blueprint = BLUEPRINT.read_text(encoding="utf-8")
     if part in IMPORTED:
         blueprint = yaml_util.dump(yaml_util.parse_yaml(blueprint))
@@ -160,16 +170,17 @@ def house(part):
 def run(part):
     """One part in a process of its own: did it pass, and what it printed."""
     try:
-        done = subprocess.run([sys.executable, __file__, "--one", part], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=LIMIT)
+        done = subprocess.run([sys.executable, __file__, "--one", part, *(["--zha"] if ZHA else [])], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=LIMIT)
         return done.returncode == 0, done.stdout.decode(errors="replace").splitlines()
     except subprocess.TimeoutExpired as late:
         return False, [*(late.stdout or b"").decode(errors="replace").splitlines(), f"stopped after {LIMIT} seconds"]
 
 
-if len(sys.argv) == 3 and sys.argv[1] == "--one":
-    sys.exit(0 if house(sys.argv[2]) else 1)
+arguments = [argument for argument in sys.argv[1:] if argument != "--zha"]
+if len(arguments) == 2 and arguments[0] == "--one":
+    sys.exit(0 if house(arguments[1]) else 1)
 
-parts = sys.argv[1:] or PARTS
+parts = arguments or PARTS
 failed = 0
 with ThreadPoolExecutor(min(len(parts), 2 * (os.cpu_count() or 1))) as pool:
     for part, (passed, lines) in zip(parts, pool.map(run, parts)):

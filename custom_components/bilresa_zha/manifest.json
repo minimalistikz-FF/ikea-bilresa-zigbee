@@ -1,0 +1,13 @@
+{
+  "domain": "bilresa_zha",
+  "name": "IKEA BILRESA for ZHA",
+  "codeowners": ["@minimalistikz-FF"],
+  "config_flow": true,
+  "documentation": "https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/blob/main/docs/zha.md",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.2.0"
+}

@@ -1,0 +1,512 @@
+# IKEA BILRESA scroll wheel (E2490) in Zigbee mode, on ZHA: each of the three channels does what you want.
+# Made by test/make_zha_blueprint.py from bilresa_three_channels.yaml: change that one.
+# https://github.com/minimalistikz-FF/ikea-bilresa-zigbee (MIT)
+#
+# How it works. The remote does not say "turned right by two notches": it sends the level it has reached, 1 to 255 in steps of 14, one message at most
+# every 0.28 seconds, and that level is the same for all channels. So this automation keeps notes in the text helper and turns each message into a
+# number of notches. A device gets them added to where the wheel was already taking it, or to its real value if the wheel had stopped. That is why
+# nothing jumps when you change channel or when something else has moved the device, and why lamps that report their brightness late do not stutter.
+# `mode: parallel` is on purpose: no message waits for another one, and your own actions are never cut short. A run that has to wait looks at the notes
+# again afterwards: if they have changed, a newer message has taken over its notches.
+blueprint:
+  name: IKEA BILRESA scroll wheel (E2490), three channels, ZHA
+  description: >-
+    For the IKEA BILRESA scroll wheel in Zigbee mode on ZHA, with the integration IKEA BILRESA for ZHA. Each channel does what you want: choose a light, a cover, a media player or a
+    thermostat and it works at once, or add your own actions for the wheel and for the click, or both.
+
+
+    With a device, the wheel sets brightness, position, volume or temperature, always starting from where it is now. One click switches the light, plays
+    or pauses, opens or closes the cover, and stops it if it is moving.
+
+
+    Channels 2 and 3 have to be unlocked once:
+    [how to do it without a bulb](https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/blob/main/docs/zha.md). With a locked remote, channel 1 works anyway.
+
+
+    You need one Text helper for each remote: Settings, Devices & services, Helpers, Create helper, Text.
+    [Examples to copy](https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/blob/main/docs/home-assistant.md#examples)
+  domain: automation
+  author: minimalistikz-FF
+  source_url: https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/blob/main/homeassistant/blueprints/bilresa_three_channels_zha.yaml
+  homeassistant:
+    min_version: 2026.12.0
+  input:
+    remote:
+      name: Remote
+      selector:
+        device:
+          filter:
+            - integration: zha
+              model: 09BA
+    memory:
+      name: Text helper
+      description: One for each remote; this automation keeps its notes there
+      selector:
+        entity:
+          filter:
+            - domain: input_text
+    first_channel:
+      name: Channel 1
+      icon: mdi:numeric-1-circle-outline
+      input:
+        channel_1:
+          name: Light, cover, media player or thermostat
+          description: Leave it empty if this channel only runs your own actions
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: [light, cover, media_player, climate]
+        right_1:
+          name: Wheel to the right
+          description: >-
+            Your own actions. They run while the wheel turns, up to three times a second. In a template, "notches" is how far it has turned since the
+            last time, and "first" is true only when it starts to turn.
+          default: []
+          selector:
+            action:
+        left_1:
+          name: Wheel to the left
+          default: []
+          selector:
+            action:
+        click_1:
+          name: Click
+          default: []
+          selector:
+            action:
+        click_device_1:
+          name: A click also works on the device
+          description: On and off, play and pause, open, close and stop. Turn it off if the click should only run your own actions.
+          default: true
+          selector:
+            boolean:
+    second_channel:
+      name: Channel 2
+      icon: mdi:numeric-2-circle-outline
+      collapsed: true
+      input:
+        channel_2:
+          name: Light, cover, media player or thermostat
+          description: Leave it empty if this channel only runs your own actions
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: [light, cover, media_player, climate]
+        right_2:
+          name: Wheel to the right
+          default: []
+          selector:
+            action:
+        left_2:
+          name: Wheel to the left
+          default: []
+          selector:
+            action:
+        click_2:
+          name: Click
+          default: []
+          selector:
+            action:
+        click_device_2:
+          name: A click also works on the device
+          default: true
+          selector:
+            boolean:
+    third_channel:
+      name: Channel 3
+      icon: mdi:numeric-3-circle-outline
+      collapsed: true
+      input:
+        channel_3:
+          name: Light, cover, media player or thermostat
+          description: Leave it empty if this channel only runs your own actions
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: [light, cover, media_player, climate]
+        right_3:
+          name: Wheel to the right
+          default: []
+          selector:
+            action:
+        left_3:
+          name: Wheel to the left
+          default: []
+          selector:
+            action:
+        click_3:
+          name: Click
+          default: []
+          selector:
+            action:
+        click_device_3:
+          name: A click also works on the device
+          default: true
+          selector:
+            boolean:
+    clicks:
+      name: Two and three clicks
+      description: The same on every channel, because the remote does not say on which one they were made
+      icon: mdi:gesture-double-tap
+      collapsed: true
+      input:
+        double:
+          name: Two clicks
+          default: []
+          selector:
+            action:
+        triple:
+          name: Three clicks
+          default: []
+          selector:
+            action:
+    tuning:
+      name: Fine tuning
+      icon: mdi:tune
+      collapsed: true
+      input:
+        light_step:
+          name: Brightness for each notch
+          default: 6
+          selector:
+            number:
+              min: 1
+              max: 25
+              unit_of_measurement: "%"
+        light_minimum:
+          name: Minimum brightness
+          description: The wheel never goes below it and never switches the light off
+          default: 3
+          selector:
+            number:
+              min: 1
+              max: 50
+              unit_of_measurement: "%"
+        light_fade:
+          name: Fade between one brightness and the next
+          description: Smoother, but some dimmers flash when a fade starts before the last one has ended. 0 is no fade.
+          default: 0
+          selector:
+            number:
+              min: 0
+              max: 1
+              step: 0.1
+              unit_of_measurement: s
+        cover_step:
+          name: Cover position for each notch
+          default: 4
+          selector:
+            number:
+              min: 1
+              max: 25
+              unit_of_measurement: "%"
+        cover_shortest:
+          name: Shortest move of a cover
+          description: >-
+            Motors that work by time get very short moves wrong, or do not stop at all. It counts double when the cover starts from fully open or closed.
+          default: 5
+          selector:
+            number:
+              min: 1
+              max: 20
+              unit_of_measurement: "%"
+        temperature_step:
+          name: Temperature for each notch
+          description: A thermostat with bigger steps uses its own
+          default: 0.5
+          selector:
+            number:
+              min: 0.1
+              max: 2
+              step: 0.1
+              unit_of_measurement: "°"
+        volume_step:
+          name: Volume for each notch
+          default: 2
+          selector:
+            number:
+              min: 1
+              max: 10
+              unit_of_measurement: "%"
+        volume_maximum:
+          name: Maximum volume
+          default: 100
+          selector:
+            number:
+              min: 10
+              max: 100
+              unit_of_measurement: "%"
+
+mode: parallel
+max: 50
+
+triggers:
+  - trigger: event
+    event_type: bilresa_zha_event
+    event_data:
+      device_id: !input remote
+
+conditions:
+  - >-
+    {{ trigger.event.data is mapping
+       and trigger.event.data.get('action') in ['on', 'off', 'on_double', 'off_double', 'brightness_move_to_level'] }}
+
+variables:
+  memory: !input memory
+  devices: [!input channel_1, !input channel_2, !input channel_3]
+  click_devices: [!input click_device_1, !input click_device_2, !input click_device_3]
+  light_step: !input light_step
+  light_minimum: !input light_minimum
+  light_fade: !input light_fade
+  cover_step: !input cover_step
+  cover_shortest: !input cover_shortest
+  temperature_step: !input temperature_step
+  volume_step: !input volume_step
+  volume_maximum: !input volume_maximum
+
+  # --- The message, and the device of its channel
+  moment: "{{ now().timestamp() | round(3) }}"
+  pressed: "{{ trigger.event.data.get('action') }}"
+  wheel: "{{ pressed == 'brightness_move_to_level' }}"
+  channel: "{{ {21659: 2, 21660: 3}.get(trigger.event.data.get('action_group') | int(0), 1) }}"
+  device: "{{ devices[channel - 1] | default('', true) }}"
+  kind: "{{ device.split('.')[0] if device and states[device] is not none and not is_state(device, 'unavailable') else '' }}"
+  # covers and media players: can they be sent to a position, to a volume?
+  settable: "{{ kind != '' and state_attr(device, 'supported_features') | int(0) | bitwise_and(4) > 0 }}"
+  # where a cover or a thermostat is now; -1 = it does not say
+  here: &here >-
+    {%- if kind == 'cover' -%} {{ state_attr(device, 'current_position') | float(0 if is_state(device, 'closed') else 100) }}
+    {%- elif kind == 'climate' -%} {{ state_attr(device, 'temperature') | float(-1) }}
+    {%- else -%} -1
+    {%- endif -%}
+  # a thermostat has its own limits
+  step: "{{ [temperature_step, state_attr(device, 'target_temp_step') | float(0)] | max if kind == 'climate' else cover_step }}"
+  low: "{{ state_attr(device, 'min_temp') | float(0) if kind == 'climate' else 0 }}"
+  high: "{{ state_attr(device, 'max_temp') | float(100) if kind == 'climate' else 100 }}"
+
+  # --- The notes left by the message before: level, channel, goal (-1 = none), where the device was when it was sent there, notches not used yet,
+  # direction, time of the last turn, time of the last click (negative = two or three clicks), and the pauses between the last nine messages in tenths of
+  # a second
+  notes: >-
+    {%- set n = states(memory).split(' ') -%}
+    {{ n if n | count == 9 else [n[0], 0, -1, 0, 0, 0, 0, 0, '999'] }}
+  before: "{{ notes[0] | int(-1) }}"
+  same_channel: "{{ notes[1] | int(0) == channel }}"
+  last_goal: "{{ notes[2] | float(-1) }}"
+  last_start: "{{ notes[3] | float(0) }}"
+  last_turn: "{{ notes[6] | float(0) }}"
+  last_click: "{{ notes[7] | float(0) }}"
+  pauses: "{{ notes[8].split(',') | map('int', 999) | list }}"
+  # seconds since then
+  pause: "{{ [moment - last_turn, 9999] | min if moment >= last_turn else 9999 }}"
+  clicked: "{{ [moment - last_click | abs, 9999] | min if moment >= last_click | abs else 9999 }}"
+  # The finger that presses the button often brushes the wheel too, and a notch arrives 0.2 to 0.4 seconds after the click. A turn you mean starts later,
+  # after 0.9 seconds.
+  brushed: "{{ clicked < 0.6 }}"
+
+  # --- How many notches: + to the right, - to the left
+  # 255 can arrive as null
+  level: >-
+    {%- set l = trigger.event.data.get('action_level') -%}
+    {{ before if not wheel else 255 if l is none else l | int(255) }}
+  # At the ends of its scale the remote repeats the same level about once a second while you keep turning. Three jumps are not a hand, and only tell where
+  # the wheel is: a level of 1 right after a click, which the remote sometimes sends by itself; the first message after nine in ten seconds, when the
+  # coordinator may have lost some; new batteries, which start again from 254. A brushed notch does not count either, except on a light: if the click has
+  # turned it on, you may be dimming it already.
+  turned: >-
+    {%- set jump = level - before -%}
+    {%- set n = [(jump | abs / 14) | round(0) | int, 1] | max -%}
+    {%- if not wheel or before < 0 or (level == 1 and clicked < 0.3) or (brushed and (last_click < 0 or kind != 'light')) -%} 0
+    {%- elif jump == 0 -%}
+      {%- set n = 5 if pause < 1.3 else 2 -%}
+      {{ n if level >= 241 else -n if level == 1 else 0 }}
+    {%- elif pause > 1.3 and n > 3 and ((pauses | count == 8 and pauses | sum <= 100) or (jump % 14 != 0 and level not in [1, 255])) -%} 0
+    {%- elif pause > 10 and n > 7 -%} 0
+    {%- else -%} {{ n if jump > 0 else -n }}
+    {%- endif -%}
+  direction: "{{ 1 if turned > 0 else -1 if turned < 0 else 0 }}"
+
+  # --- For your own actions
+  notches: "{{ turned | abs }}"
+  first: "{{ turned != 0 and (pause > 1.3 or not same_channel or notes[5] | int(0) != direction) }}"
+
+  # --- For the device
+  # Is the wheel still taking it somewhere? Yes in the same turn. Yes with a thermostat that has not confirmed yet. And yes with a cover that has not
+  # arrived yet: it says it is moving that way, or it has said nothing since, or it has just said it is halfway.
+  going: >-
+    {%- set said = as_timestamp(states[device].last_updated, 0) if kind == 'cover' else 0 -%}
+    {%- if kind == '' or not same_channel or last_goal < 0 -%} {{ false }}
+    {%- elif pause < 2 -%} {{ true }}
+    {%- elif kind == 'climate' -%} {{ pause < 20 and here == last_start }}
+    {%- elif kind != 'cover' or pause > 60 or (last_goal - here) | abs <= 2 -%} {{ false }}
+    {%- elif states(device) in ['opening', 'closing'] -%} {{ is_state(device, 'opening') == (last_goal > here) }}
+    {%- else -%} {{ said < last_turn + 0.4 or (moment - said < 5 and (last_start < here < last_goal or last_start > here > last_goal)) }}
+    {%- endif -%}
+  # The notches to use now, together with those that were still waiting. The ones beyond the end of a cover or of a thermostat are forgotten, so that
+  # turning back works at once.
+  owed: >-
+    {%- set n = turned + (notes[4] | int(0) if same_channel and pause < 2 else 0) -%}
+    {%- if kind == '' or not wheel -%} 0
+    {%- elif kind == 'climate' or (kind == 'cover' and settable) -%}
+      {%- set from = last_goal if going else here -%}
+      {%- set down = [((low - from) / step) | round(0, 'floor') | int, 0] | min -%}
+      {%- set up = [((high - from) / step) | round(0, 'ceil') | int, 0] | max -%}
+      {{ [[n, down] | max, up] | min }}
+    {%- else -%} {{ n }}
+    {%- endif -%}
+  # Covers and thermostats do not like three commands a second: they wait until the wheel has been still for a moment. A light waits only right after a
+  # click, until it has said whether it is on and how bright.
+  hold: >-
+    {%- if kind == 'cover' -%} 0.4
+    {%- elif kind == 'climate' -%} 1
+    {%- elif kind == 'light' and clicked < 1.2 and as_timestamp(states[device].last_updated, 0) <= last_click -%} {{ 1.2 - clicked }}
+    {%- else -%} 0
+    {%- endif -%}
+
+  # --- The notes for the next message
+  new_pauses: "{{ ([[([pause, clicked] | min * 10) | round(0) | int, 999] | min] + pauses)[:8] }}"
+  mine: >-
+    {%- if pressed in ['on_double', 'off_double'] -%} {{ notes[:7] | join(' ') }} {{ -moment }}
+    {%- elif not wheel -%} {{ before }} {{ channel }} -1 0 0 0 {{ last_turn }} {{ moment }}
+    {%- else -%} {{ level }} {{ channel }} {{ last_goal if going else -1 }} {{ last_start }} {{ owed }} {{ direction }} {{ moment }} {{ last_click }}
+    {%- endif %} {{ (new_pauses if pressed not in ['on_double', 'off_double'] else pauses) | join(',') }}
+
+actions:
+  - action: input_text.set_value
+    target:
+      entity_id: "{{ memory }}"
+    data:
+      value: "{{ mine }}"
+  - choose:
+      - conditions: "{{ pressed == 'on_double' }}"
+        sequence: !input double
+
+      - conditions: "{{ pressed == 'off_double' }}"
+        sequence: !input triple
+
+    # The wheel, or one click
+    default:
+      - parallel:
+          # --- The device of this channel
+          - choose:
+              - conditions: "{{ wheel and owed != 0 }}"
+                sequence:
+                  - if: "{{ hold > 0 }}"
+                    then:
+                      - wait_template: >-
+                          {{ states(memory) != mine or (kind == 'light' and as_timestamp(states[device].last_updated, 0) > last_click) }}
+                        timeout:
+                          milliseconds: "{{ (hold * 1000) | round(0) | int }}"
+                  # a newer message of the same channel has taken over these notches
+                  - condition: template
+                    value_template: "{{ states(memory) == mine or states(memory).split(' ')[1] != channel | string }}"
+                  - variables:
+                      here: *here
+                      value: >-
+                        {%- if going -%} {{ last_goal }}
+                        {%- elif kind == 'light' -%} {{ (state_attr(device, 'brightness') | float(0)) / 2.55 if is_state(device, 'on') else 0 }}
+                        {%- elif kind in ['cover', 'climate'] -%} {{ here }}
+                        {%- else -%} {{ (state_attr(device, 'volume_level') | float(-1)) * 100 }}
+                        {%- endif -%}
+                      # where to go, in percent or in degrees; -1 = nowhere (a light that is off and the wheel turning down or only brushed, a player
+                      # without a volume)
+                      goal: >-
+                        {%- if kind == 'light' -%}
+                          {%- set lowest = [light_minimum, value] | min if owed < 0 else light_minimum -%}
+                          {{ -1 if value == 0 and (owed < 0 or brushed) else [[value + owed * light_step, lowest] | max, 100] | min }}
+                        {%- elif kind == 'cover' -%}
+                          {%- set p = value + owed * step -%}
+                          {%- set shortest = cover_shortest * (2 if here < 2 or here > 98 else 1) -%}
+                          {%- if (p - here) | abs < shortest and (p != here or states(device) in ['opening', 'closing']) -%}
+                            {%- set p = here + shortest * (1 if p > here or (p == here and owed > 0) else -1) -%}
+                          {%- endif -%}
+                          {{ 100 if p > here and p > 97 else 0 if p < here and p < 3 else p }}
+                        {%- elif value < 0 -%} -1
+                        {%- elif kind == 'climate' -%} {{ [[value + owed * step, low] | max, high] | min | round(1) }}
+                        {%- else -%} {{ [[value + owed * volume_step, 0] | max, [volume_maximum, value] | max] | min }}
+                        {%- endif -%}
+                  - if: "{{ states(memory) == mine }}"
+                    then:
+                      - action: input_text.set_value
+                        target:
+                          entity_id: "{{ memory }}"
+                        data:
+                          value: >-
+                            {{ level }} {{ channel }} {{ goal | round(1) }} {{ here | round(1) }} 0 {{ direction }} {{ moment }} {{ last_click }}
+                            {{ new_pauses | join(',') }}
+                  - choose:
+                      - conditions: "{{ kind == 'light' and goal >= 0 and goal != value }}"
+                        sequence:
+                          - action: light.turn_on
+                            target:
+                              entity_id: "{{ device }}"
+                            data: >-
+                              {{ {'brightness_pct': goal | round(0) | int, 'transition': light_fade} if light_fade > 0
+                                 else {'brightness_pct': goal | round(0) | int} }}
+                      - conditions: "{{ kind == 'cover' and settable and goal != value }}"
+                        sequence:
+                          - action: cover.set_cover_position
+                            target:
+                              entity_id: "{{ device }}"
+                            data:
+                              position: "{{ goal | round(0) | int }}"
+                      # a cover that can only open and close
+                      - conditions: "{{ kind == 'cover' and not settable }}"
+                        sequence:
+                          - action: "cover.{{ 'open' if owed > 0 else 'close' }}_cover"
+                            target:
+                              entity_id: "{{ device }}"
+                      - conditions: "{{ kind == 'climate' and goal >= 0 and goal != value }}"
+                        sequence:
+                          - action: climate.set_temperature
+                            target:
+                              entity_id: "{{ device }}"
+                            data:
+                              temperature: "{{ goal }}"
+                      - conditions: "{{ kind == 'media_player' and settable and goal >= 0 and goal != value }}"
+                        sequence:
+                          - action: media_player.volume_set
+                            target:
+                              entity_id: "{{ device }}"
+                            data:
+                              volume_level: "{{ (goal / 100) | round(3) }}"
+                      # a player that can only turn the volume up and down (1024 = it has those two buttons)
+                      - conditions: >-
+                          {{ kind == 'media_player' and not settable and state_attr(device, 'supported_features') | int(0) | bitwise_and(1024) > 0 }}
+                        sequence:
+                          - action: "media_player.volume_{{ 'up' if owed > 0 else 'down' }}"
+                            target:
+                              entity_id: "{{ device }}"
+
+              # "on" and "off" simply alternate, whatever the device is doing. `cover.toggle` opens, closes, and stops if it is moving. A thermostat does
+              # nothing: nobody should switch the heating off by mistake.
+              - conditions: "{{ not wheel and kind in ['light', 'cover', 'media_player'] and click_devices[channel - 1] }}"
+                sequence:
+                  - action: >-
+                      {{ {'light': 'light.toggle', 'cover': 'cover.toggle', 'media_player': 'media_player.media_play_pause'}[kind] }}
+                    target:
+                      entity_id: "{{ device }}"
+
+          # --- Your own actions
+          - choose:
+              - conditions: "{{ channel == 1 and turned > 0 }}"
+                sequence: !input right_1
+              - conditions: "{{ channel == 1 and turned < 0 }}"
+                sequence: !input left_1
+              - conditions: "{{ channel == 1 and not wheel }}"
+                sequence: !input click_1
+              - conditions: "{{ channel == 2 and turned > 0 }}"
+                sequence: !input right_2
+              - conditions: "{{ channel == 2 and turned < 0 }}"
+                sequence: !input left_2
+              - conditions: "{{ channel == 2 and not wheel }}"
+                sequence: !input click_2
+              - conditions: "{{ channel == 3 and turned > 0 }}"
+                sequence: !input right_3
+              - conditions: "{{ channel == 3 and turned < 0 }}"
+                sequence: !input left_3
+              - conditions: "{{ channel == 3 and not wheel }}"
+                sequence: !input click_3

@@ -1,5 +1,7 @@
 # Problems and solutions
 
+Written for Zigbee2MQTT. On ZHA the remote behaves the same, and so do the messages of the unlock: [what changes](zha.md).
+
 - [The remote does not pair](#the-remote-does-not-pair)
 - [The extension does not start](#the-extension-does-not-start)
 - [The channels do not unlock](#the-channels-do-not-unlock)

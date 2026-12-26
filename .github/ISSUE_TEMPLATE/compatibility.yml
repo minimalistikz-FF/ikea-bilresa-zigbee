@@ -17,7 +17,7 @@ body:
         - Only channel 1, or channels 1 and 2
         - The remote is found, but no channel is unlocked
         - The remote is never found
-        - The extension does not start
+        - The extension, or the integration, does not start
   - type: input
     id: coordinator
     attributes:
@@ -29,15 +29,15 @@ body:
     id: firmware
     attributes:
       label: EmberZNet version of the coordinator
-      description: "In Zigbee2MQTT: Settings, About, under Coordinator"
+      description: "In Zigbee2MQTT: Settings, About, under Coordinator. In ZHA: the page of the coordinator, under Firmware"
       placeholder: 8.2.2 [GA]
     validations:
       required: true
   - type: input
     id: zigbee2mqtt
     attributes:
-      label: Zigbee2MQTT version
-      placeholder: 2.14.4
+      label: Zigbee2MQTT version, or ZHA and the version of Home Assistant
+      placeholder: 2.14.4, or ZHA with Home Assistant 2026.12.3
     validations:
       required: true
   - type: input
@@ -56,4 +56,4 @@ body:
     id: notes
     attributes:
       label: Anything else
-      description: If it did not work, paste what the Zigbee2MQTT log says from "BILRESA unlock" on.
+      description: If it did not work, paste what the log says from "BILRESA unlock" on.

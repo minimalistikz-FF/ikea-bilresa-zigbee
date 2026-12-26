@@ -1,5 +1,7 @@
 # Unlock the three channels
 
+This page is for Zigbee2MQTT. On ZHA, [go here](zha.md).
+
 The remote has to be in Zigbee2MQTT already. If it is still on Matter, [start here](matter-to-zigbee.md).
 
 You also need a Silicon Labs coordinator with **EmberZNet 8.2.2**. Zigbee2MQTT shows yours in *Settings → About*, under *Coordinator*. [What works and what does not](compatibility.md)

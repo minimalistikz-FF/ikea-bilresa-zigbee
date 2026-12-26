@@ -1,0 +1,27 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "IKEA BILRESA for ZHA",
+        "description": "Tells the three channels of the scroll wheel apart, and unlocks them. ZHA restarts once when you confirm: your Zigbee devices are unavailable for a few seconds."
+      }
+    },
+    "abort": {
+      "no_zha": "Set up ZHA first. If you use Zigbee2MQTT you do not need this integration.",
+      "single_instance_allowed": "Already set up. One is enough for all your remotes."
+    }
+  },
+  "services": {
+    "unlock": {
+      "name": "Unlock the channels",
+      "description": "The Zigbee coordinator answers like a bulb, so a BILRESA scroll wheel can bind channels 1, 2 and 3. The instructions appear in a notification.",
+      "fields": {
+        "minutes": { "name": "Duration", "description": "How long to listen for the remote." }
+      }
+    },
+    "stop": {
+      "name": "Stop the unlock",
+      "description": "Ends the unlock early and puts the radio back as it was."
+    }
+  }
+}

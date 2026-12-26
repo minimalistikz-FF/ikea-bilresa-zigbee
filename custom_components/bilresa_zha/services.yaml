@@ -1,0 +1,10 @@
+unlock:
+  fields:
+    minutes:
+      default: 20
+      selector:
+        number:
+          min: 1
+          max: 30
+          unit_of_measurement: min
+stop:

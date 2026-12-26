@@ -2,7 +2,7 @@
 
 | | You need | Channels 2 and 3 | Good to know |
 | --- | --- | --- | --- |
-| **This project** | Silicon Labs coordinator with EmberZNet 8.2.2 | yes | no light stays tied to the remote |
+| **This project** | Silicon Labs coordinator with EmberZNet 8.2.2, on Zigbee2MQTT; [on ZHA](zha.md) it is still to be tried | yes | no light stays tied to the remote |
 | [A real Touchlink light](https://www.zigbee2mqtt.io/devices/E2490.html#touchlink) | a light with Touchlink, already on the same Zigbee network and within reach | yes | the simplest way if you have one; that light then obeys the remote until you take it out of the groups. [louwii did it with three bulbs](https://blog.louwii.com/post/2026/10/ikea-bilresa-scroll-wheel-version-with-z2m-zigbee/) |
 | [DieserMerlin's integration](https://github.com/DieserMerlin/BILRESA-Zigbee-HA) | Zigbee2MQTT, HACS | not needed: three clicks change mode, in software. It can also follow the real channels | a panel to assign actions, richer than our blueprint |
 | [kenwer's blueprint](https://github.com/kenwer/ha-e2490-bilresa-blueprint) | Zigbee2MQTT, or ZHA for brightness only | not used: two clicks change what the wheel controls | also colour temperature and hue |
