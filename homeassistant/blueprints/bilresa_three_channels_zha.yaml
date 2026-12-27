@@ -288,24 +288,33 @@ variables:
   high: "{{ state_attr(device, 'max_temp') | float(100) if kind == 'climate' else 100 }}"
 
   # --- The notes left by the message before: level, channel, goal (-1 = none), where the device was when it was sent there, notches not used yet,
-  # direction, time of the last turn, time of the last click (negative = two or three clicks), and the pauses between the last nine messages in tenths of
-  # a second
+  # direction, time of the last turn, time of the last click (negative = two or three clicks), how many messages arrived in each of the last twelve
+  # seconds (a digit for each second, the newest first), and how many the coordinator has room for
   notes: >-
     {%- set n = states(memory).split(' ') -%}
-    {{ n if n | count == 9 else [n[0], 0, -1, 0, 0, 0, 0, 0, '999'] }}
+    {{ n if n | count == 10 else [n[0], 0, -1, 0, 0, 0, 0, 0, 0, 9] }}
   before: "{{ notes[0] | int(-1) }}"
   same_channel: "{{ notes[1] | int(0) == channel }}"
   last_goal: "{{ notes[2] | float(-1) }}"
   last_start: "{{ notes[3] | float(0) }}"
   last_turn: "{{ notes[6] | float(0) }}"
   last_click: "{{ notes[7] | float(0) }}"
-  pauses: "{{ notes[8].split(',') | map('int', 999) | list }}"
+  counts: "{{ notes[8] | string | list | map('int', 0) | list }}"
   # seconds since then
   pause: "{{ [moment - last_turn, 9999] | min if moment >= last_turn else 9999 }}"
   clicked: "{{ [moment - last_click | abs, 9999] | min if moment >= last_click | abs else 9999 }}"
   # The finger that presses the button often brushes the wheel too, and a notch arrives 0.2 to 0.4 seconds after the click. A turn you mean starts later,
   # after 0.9 seconds.
   brushed: "{{ clicked < 0.6 }}"
+  # The coordinator remembers every message for about ten seconds, and when its table is full it drops the next ones. As it comes it has room for 9, with
+  # docs/wheel-freezes.md for 15 or 30. We can tell from the messages: those that arrive within eight seconds must have found a place all together.
+  grouped: "{{ pressed not in ['on_double', 'off_double'] }}"
+  recent: "{{ ([0] * ([moment | int - [last_turn, last_click | abs] | max | int, 12] | min) + counts)[:12] }}"
+  room: >-
+    {%- set together = recent[:8] | sum + (1 if grouped else 0) -%}
+    {{ [notes[9] | int(9), 9 if together <= 9 else 15 if together <= 15 else 30] | max }}
+  # Has it lost any since the last one? Only if the table was full then, and the oldest have been forgotten since.
+  frozen: "{{ counts[:11] | sum >= room * 0.9 and counts[:11] | sum > recent[:8] | sum }}"
 
   # --- How many notches: + to the right, - to the left
   # 255 can arrive as null
@@ -313,9 +322,9 @@ variables:
     {%- set l = trigger.event.data.get('action_level') -%}
     {{ before if not wheel else 255 if l is none else l | int(255) }}
   # At the ends of its scale the remote repeats the same level about once a second while you keep turning. Three jumps are not a hand, and only tell where
-  # the wheel is: a level of 1 right after a click, which the remote sometimes sends by itself; the first message after nine in ten seconds, when the
-  # coordinator may have lost some; new batteries, which start again from 254. A brushed notch does not count either, except on a light: if the click has
-  # turned it on, you may be dimming it already.
+  # the wheel is: a level of 1 right after a click, which the remote sometimes sends by itself; the first message after the coordinator has lost some;
+  # new batteries, which start again from 254. A brushed notch does not count either, except on a light: if the click has turned it on, you may be dimming
+  # it already.
   turned: >-
     {%- set jump = level - before -%}
     {%- set n = [(jump | abs / 14) | round(0) | int, 1] | max -%}
@@ -323,7 +332,7 @@ variables:
     {%- elif jump == 0 -%}
       {%- set n = 5 if pause < 1.3 else 2 -%}
       {{ n if level >= 241 else -n if level == 1 else 0 }}
-    {%- elif pause > 1.3 and n > 3 and ((pauses | count == 8 and pauses | sum <= 100) or (jump % 14 != 0 and level not in [1, 255])) -%} 0
+    {%- elif pause > 1.3 and n > 3 and (frozen or (jump % 14 != 0 and level not in [1, 255])) -%} 0
     {%- elif pause > 10 and n > 7 -%} 0
     {%- else -%} {{ n if jump > 0 else -n }}
     {%- endif -%}
@@ -367,12 +376,12 @@ variables:
     {%- endif -%}
 
   # --- The notes for the next message
-  new_pauses: "{{ ([[([pause, clicked] | min * 10) | round(0) | int, 999] | min] + pauses)[:8] }}"
+  new_counts: "{{ ([[recent[0] + (1 if grouped else 0), 9] | min] + recent[1:]) | join }}"
   mine: >-
     {%- if pressed in ['on_double', 'off_double'] -%} {{ notes[:7] | join(' ') }} {{ -moment }}
     {%- elif not wheel -%} {{ before }} {{ channel }} -1 0 0 0 {{ last_turn }} {{ moment }}
     {%- else -%} {{ level }} {{ channel }} {{ last_goal if going else -1 }} {{ last_start }} {{ owed }} {{ direction }} {{ moment }} {{ last_click }}
-    {%- endif %} {{ (new_pauses if pressed not in ['on_double', 'off_double'] else pauses) | join(',') }}
+    {%- endif %} {{ new_counts }} {{ room }}
 
 actions:
   - action: input_text.set_value
@@ -436,7 +445,7 @@ actions:
                         data:
                           value: >-
                             {{ level }} {{ channel }} {{ goal | round(1) }} {{ here | round(1) }} 0 {{ direction }} {{ moment }} {{ last_click }}
-                            {{ new_pauses | join(',') }}
+                            {{ new_counts }} {{ room }}
                   - choose:
                       - conditions: "{{ kind == 'light' and goal >= 0 and goal != value }}"
                         sequence:

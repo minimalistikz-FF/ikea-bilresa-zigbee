@@ -57,4 +57,4 @@ if "--check" in sys.argv:
     fresh = TARGET.exists() and TARGET.read_text(encoding="utf-8") == make()
     print("ok    the blueprint for ZHA is up to date" if fresh else "FAIL  run test/make_zha_blueprint.py")
     sys.exit(0 if fresh else 1)
-TARGET.write_text(make(), encoding="utf-8", newline="\n")
+TARGET.write_bytes(make().encode())

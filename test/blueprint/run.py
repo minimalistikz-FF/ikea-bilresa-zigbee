@@ -17,7 +17,7 @@ import subprocess
 import sys
 import tempfile
 
-PARTS = ["light", "ends", "cover", "brushed", "short", "odd", "thermostat", "others", "own", "examples"]
+PARTS = ["light", "ends", "freezes", "fifteen", "roomy", "cover", "brushed", "short", "odd", "thermostat", "others", "own", "examples"]
 # these use the blueprint as Home Assistant rewrites it when somebody imports it, the others the file as it is
 IMPORTED = ["ends", "short", "odd", "thermostat", "own"]
 LIMIT = 150  # seconds for each part

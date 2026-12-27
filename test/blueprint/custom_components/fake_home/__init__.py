@@ -13,6 +13,7 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.exceptions import HomeAssistantError
 
 GROUP = {1: 21658, 2: 21659, 3: 21660}
+REMEMBERS = 10.5  # seconds: how long the coordinator keeps a group message in its table
 
 
 HASS = []
@@ -37,8 +38,19 @@ class Remote:
         self.topic = f"zigbee2mqtt/{name}"
         self.level = level
         self.on = False
+        # the table of the coordinator, when a test wants it to get full
+        self.room = None
+        self.table = []
+        self.lost = 0
 
     def send(self, **payload):
+        if self.room and "action_group" in payload:
+            now = time.monotonic()
+            self.table = [moment for moment in self.table if now - moment < REMEMBERS]
+            if len(self.table) >= self.room:
+                self.lost += 1
+                return
+            self.table.append(now)
         deliver(self.topic, {"battery": 100, "linkquality": 160, **payload})
 
     def move(self, notches):
@@ -185,15 +197,50 @@ class Test:
             check(f"new batteries, from level {level} to 240: no jump", not light.commands, light.commands)
             await remote.turn(-1)
             check("the notch after that works", light.commands == [24], light.commands)
-        # nine messages in ten seconds fill the coordinator: it loses the next ones, and the first to pass brings all their notches
-        await level_is(29)
-        await remote.turn(10)
-        remote.move(6)
-        await light_at(True, 50)
-        await remote.turn(-1)
-        check("messages lost in a long turn: no jump when they come back", not light.commands, light.commands)
-        await remote.turn(-1)
-        check("and the notch after that works", light.commands == [44], light.commands)
+
+    def counted(self):
+        """The notches of each message since the last time, + to the right and - to the left, as the actions of "Own" have noted them."""
+        notes = self.home["notes"]
+        heard, notes[:] = [note.split() for note in notes], []
+        return [int(notches) if way == "right" else -int(notches) for way, notches, _first in heard]
+
+    async def freezes(self, room=9):
+        """A coordinator as it comes has room for nine messages. It loses the next ones, and the first to pass brings all their notches."""
+        remote = Remote("Own", 1)
+        remote.room = room
+        await self.start(1, remote)
+        for notches in (17, -17, 12):
+            await remote.turn(notches)
+        await asyncio.sleep(0.3)
+        heard = self.counted()
+        self.check(f"room for {room}, messages lost in a long turn: no jump when they come back", remote.lost > 15 and max(map(abs, heard)) <= 3, (remote.lost, heard))
+        self.check("and the notches after that work", len(heard) > 12, heard)
+
+    async def fifteen(self):
+        """EmberZNet 7.4.4 with the bigger table."""
+        await self.freezes(15)
+
+    async def roomy(self):
+        """EmberZNet 8.2.2 with the bigger table: nothing is lost where the others freeze, and the blueprint has to notice."""
+        remote, check, sleep = Remote("Own", 1), self.check, asyncio.sleep
+        remote.room = 30
+        await self.start(1, remote)
+        await remote.turn(17)
+        await sleep(1.5)
+        await remote.turn(-10, each=10)
+        heard = self.counted()
+        check("a long turn, a pause and a flick back: all the notches count", heard == [1] * 17 + [-10], heard)
+        await remote.turn(10, pause=0.85)
+        await sleep(1.5)
+        await remote.turn(-9, each=9)
+        heard = self.counted()
+        check("the same after a slow turn", heard == [1] * 10 + [-9], heard)
+        await sleep(REMEMBERS)
+        for notches in (10, -15, 15, -15):
+            await remote.turn(notches)
+        await sleep(0.3)
+        heard = self.counted()
+        check("this table gets full too: no jump when the messages come back", remote.lost > 3 and max(map(abs, heard)) <= 3, (remote.lost, heard))
 
     async def cover(self):
         cover, light, remote, cover_at = self.home["cover"], self.home["light"], self.remote, self.cover_at
@@ -419,6 +466,11 @@ class Test:
         await self.light_at(True, 50)
         await remote.turn(1)
         check("notes of version 1.0.0: the first notch counts at once", light.commands == [56], light.commands)
+        old_notes["value"] = f"{remote.level} 1 56.0 50.0 0 1 {time.time():.3f} 0 24,999,999,999,999,999,999,999"
+        await self.hass.services.async_call("input_text", "set_value", old_notes, blocking=True)
+        await self.light_at(True, 50)
+        await remote.turn(1)
+        check("notes of version 1.2.0: the same", light.commands == [56], light.commands)
         await self.start(3)
         await remote.turn(3, channel=3)
         check("wheel on channel 3: volume", speaker.commands == [0.42, 0.44, 0.46], speaker.commands)
