@@ -235,7 +235,7 @@ const notes = (name) => log.filter((d) => d.what === name);
   network(4, groups("add", { groupid: 21659, groupname: "" }, 23), 0x1234);
   await wait();
   ok("remove all and add, as the BILRESA does: groups 21658 and 21659 accepted", replies.length === 2 && replies.every((q) => q[1] === "addRsp" && q[2].status === 0) && replies[0][2].groupid === 21658 && replies[1][4] === 23, replies);
-  ok("channels 1 and 2 announced, with the next step", states("channel").map((d) => d.channel).join() === "1,2" && /channel 2, press the small button 4 times again, then the front button once/.test(states("channel")[0].message) && /third LED/.test(states("channel")[1].message), states("channel"));
+  ok("channels 1 and 2 announced, with the next step", states("channel").map((d) => d.channel).join() === "1,2" && /channel 2, press the small button 4 times again, then the front button once/.test(states("channel")[0].message) && /then the front button until the third LED blinks/.test(states("channel")[1].message), states("channel"));
   network(4, groups("getMembership", { groupcount: 0, grouplist: [] }, 24), 0x1234);
   network(4, groups("getMembership", { groupcount: 1, grouplist: [21660] }, 25), 0x1234);
   network(4, groups("view", { groupid: 21659 }, 26), 0x1234);

@@ -9,7 +9,7 @@ as a bulb would. Nothing is bound to anything afterwards: the remote just believ
 - Channel 1 is answered at once. For channels 2 and 3 it waits, or it would bind the previous channel again: it stays silent while the remote is far away,
   and for 5.5 seconds if the remote is already close. A remote scans every 2 seconds.
 - If the remote gets the answer but does not choose the light, the light introduces itself differently at the next scan (PERSONAS).
-- Needs a Silicon Labs coordinator with EmberZNet 8.2.2. With 7.4.4 the messages the remote sends directly to the coordinator never reach the computer
+- Needs a Silicon Labs coordinator with EmberZNet 8.2.2 (one user reports that 9.1.1 works too). With 7.4.4 the messages the remote sends directly to the coordinator never reach the computer
   (https://github.com/Koenkk/zigbee-herdsman/issues/1968). It changes two radio filters while it runs, and puts them back.
 - It ignores factory resets and network changes, and never logs the network key, not even encrypted.
 """
@@ -60,7 +60,6 @@ ROUND = 12  # no scans for longer than this: the next one starts a new round
 # coordinator's address, 0: with an address nobody uses the remote chooses the light, then sends the group of the channel to nobody.
 # Each is: Touchlink information, profile, device.
 PERSONAS = ((0x80, 0x0104, 0x0101), (0x00, 0xC05E, 0x0100))
-ORDINAL = {1: "first", 2: "second", 3: "third"}
 LINK_CHANNELS = (11, 15, 20, 25)
 
 
@@ -142,10 +141,11 @@ class Unlock:
         if state == "channel":
             if x["channel"] == 3:
                 return f"{x['name']}: channel 3 unlocked. All done: the button on the front now switches channel."
+            # In our tests channel 3 takes two presses of the front button. One user reports that one was enough.
+            front = "once within 5 seconds, so that the second LED blinks" if x["channel"] == 1 else "until the third LED blinks, within 5 seconds (usually twice)"
             return (
                 f"{x['name']}: channel {x['channel']} unlocked. For channel {x['channel'] + 1}, press the small button 4 times again, then the front button"
-                f" {'once' if x['channel'] == 1 else 'twice'} within 5 seconds, so that the {ORDINAL[x['channel'] + 1]} LED blinks. Hold it against the"
-                " coordinator until it stops."
+                f" {front}. Hold it against the coordinator until it stops."
             )
         if state == "offline":
             return (

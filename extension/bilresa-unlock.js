@@ -12,7 +12,7 @@
 // - Channel 1 is answered at once. For channels 2 and 3 it waits, or it would bind the previous channel again: it stays silent while the remote is
 //   far away, and for 5.5 seconds if the remote is already close. A remote scans every 2 seconds.
 // - If the remote gets the answer but does not choose the light, the light introduces itself differently at the next scan (PERSONAS).
-// - Needs a Silicon Labs coordinator (driver "ember") with EmberZNet 8.2.2. With 7.4.4 the messages the remote sends directly to the coordinator never
+// - Needs a Silicon Labs coordinator (driver "ember") with EmberZNet 8.2.2 (one user reports that 9.1.1 works too, on ZHA). With 7.4.4 the messages the remote sends directly to the coordinator never
 //   reach the computer (https://github.com/Koenkk/zigbee-herdsman/issues/1968). It changes two radio filters while it runs, and puts them back.
 // - It ignores factory resets and network changes, and never logs the network key, not even encrypted.
 //
@@ -51,7 +51,6 @@ const PERSONAS = [
   { info: 0x80, profile: 0x0104, device: 0x0101 },
   { info: 0x00, profile: 0xc05e, device: 0x0100 },
 ];
-const ORDINAL = { 1: "first", 2: "second", 3: "third" };
 
 const u16 = (n) => [n & 0xff, n >> 8];
 
@@ -100,8 +99,9 @@ class BilresaUnlock {
     if (state === "found")
       return x.far ? `${x.name} is too far away (${x.rssi} dBm). Hold it against the Zigbee coordinator.` : `${x.name} found (${x.rssi} dBm). Hold it still until the LED stops blinking.`;
     if (state === "channel" && x.channel === 3) return `${x.name}: channel 3 unlocked. All done: the button on the front now switches channel.`;
+    // In our tests channel 3 takes two presses of the front button. One user reports that one was enough.
     if (state === "channel")
-      return `${x.name}: channel ${x.channel} unlocked. For channel ${x.channel + 1}, press the small button 4 times again, then the front button ${x.channel === 1 ? "once" : "twice"} within 5 seconds, so that the ${ORDINAL[x.channel + 1]} LED blinks. Hold it against the coordinator until it stops.`;
+      return `${x.name}: channel ${x.channel} unlocked. For channel ${x.channel + 1}, press the small button 4 times again, then the front button ${x.channel === 1 ? "once within 5 seconds, so that the second LED blinks" : "until the third LED blinks, within 5 seconds (usually twice)"}. Hold it against the coordinator until it stops.`;
     if (state === "offline")
       return `${x.name} chose the light but did not come back to the network, so the channel will not stick. Take the batteries out for 10 seconds, put them back, check that a click shows up in Zigbee2MQTT and press the small button 4 times again.`;
     if (state === "closed")

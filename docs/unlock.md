@@ -4,12 +4,12 @@ This page is for Zigbee2MQTT. On ZHA, [go here](zha.md).
 
 The remote has to be in Zigbee2MQTT already. If it is still on Matter, [start here](matter-to-zigbee.md).
 
-You also need a Silicon Labs coordinator with **EmberZNet 8.2.2**. Zigbee2MQTT shows yours in *Settings → About*, under *Coordinator*. [What works and what does not](compatibility.md)
+You also need a Silicon Labs coordinator with **EmberZNet 8.2.2**, the version we measured. Zigbee2MQTT shows yours in *Settings → About*, under *Coordinator*. [What works and what does not](compatibility.md)
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/unlock-dark.svg">
-    <img src="images/unlock-light.svg" width="880" alt="1: click the wheel, the click shows up on the computer. 2: press the small button 4 times and hold the remote against the coordinator, the first LED blinks. 3: 4 times, then within 5 seconds the front button once, second LED. 4: 4 times, then the front button twice, third LED.">
+    <img src="images/unlock-light.svg" width="880" alt="1: click the wheel, the click shows up on the computer. 2: press the small button 4 times and hold the remote against the coordinator, the first LED blinks. 3: 4 times, then within 5 seconds the front button once, second LED. 4: 4 times, then the front button until the third LED blinks, one or two presses.">
   </picture>
 </p>
 
@@ -34,7 +34,7 @@ The small button is in the battery compartment.
 1. **Click the wheel once.** The click must show up in Zigbee2MQTT. If it does not, take the batteries out for 10 seconds and try again.
 2. **Channel 1.** Hold the remote against the coordinator and press the small button **4 times** quickly. The first LED blinks amber, and stops when the channel is bound.
 3. **Channel 2.** Press the small button **4 times** again and then, within 5 seconds, the front button **once**: now the second LED blinks. Hold the remote against the coordinator until it stops.
-4. **Channel 3.** The same, with **two** presses of the front button: third LED.
+4. **Channel 3.** The same, but press the front button until the **third** LED blinks, always within 5 seconds. It usually takes two presses; for one user one was enough.
 
 That is all: the front button now switches channel. In our test the three channels took about two minutes.
 

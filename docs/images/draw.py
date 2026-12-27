@@ -196,7 +196,7 @@ def unlock():
         states = "".join("A" if i == n - 1 else "." for i in range(3))
         out.append(front(400, 72, 1.25, states, n > 1))
         if n > 1:
-            out.append(press(462, 244, 180, 1.05) + text(498, 328, 58, f"{n - 1}×", "start"))
+            out.append(press(462, 244, 180, 1.05) + text(436, 328, 58, "1×" if n == 2 else "1–2×", "end"))
         out.append(dongle(536, 142, 0.9) + waves(556, 54, -90, 0.6))
         return "".join(out)
 

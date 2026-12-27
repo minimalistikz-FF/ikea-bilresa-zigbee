@@ -24,7 +24,7 @@
 
 - **An IKEA BILRESA with the scroll wheel** (E2490). Still on Matter? [Move it to Zigbee first](docs/matter-to-zigbee.md).
 - **Zigbee2MQTT and a Silicon Labs stick** with EmberZNet 8.2.2. [Does it work with yours?](docs/compatibility.md)
-- **On ZHA?** 🧪 There is a version for you, to be tried: [start here](docs/zha.md) instead of the three steps below.
+- **On ZHA?** 🧪 There is a version for you, and one user has unlocked all three channels with it: [start here](docs/zha.md) instead of the three steps below.
 - **Home Assistant**, only if you want the ready-made blueprint.
 
 No Touchlink bulb to borrow, and no IKEA hub.
@@ -39,7 +39,7 @@ No Touchlink bulb to borrow, and no IKEA hub.
   <a href="docs/unlock.md">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/images/unlock-dark.svg">
-      <img src="docs/images/unlock-light.svg" width="760" alt="1: click the wheel, the click shows up on the computer. 2: press the small button 4 times and hold the remote against the stick, the first LED blinks. 3: 4 times, then within 5 seconds the front button once, second LED. 4: 4 times, then the front button twice, third LED.">
+      <img src="docs/images/unlock-light.svg" width="760" alt="1: click the wheel, the click shows up on the computer. 2: press the small button 4 times and hold the remote against the stick, the first LED blinks. 3: 4 times, then within 5 seconds the front button once, second LED. 4: 4 times, then the front button until the third LED blinks, one or two presses.">
     </picture>
   </a>
 </p>
@@ -73,7 +73,7 @@ For everything else, put your own actions on the wheel and on the click: the spe
 ✅ Unlocked on a real E2490 (firmware 1.8.5) with a SONOFF Dongle Plus V2 on EmberZNet 8.2.2 and Zigbee2MQTT 2.14.4.<br>
 🧪 After that the extension was translated and got clearer messages, with the same timings, radio filters and answers. In this form it has only passed its automatic tests: the real Zigbee2MQTT, with a simulated stick and a simulated remote.<br>
 🧪 The blueprint has passed its own, in Home Assistant 2024.10 and in the current version, with a simulated remote.<br>
-🧪 **[The version for ZHA](docs/zha.md) is a direct port of what we tested, but nobody has tried it on a real ZHA yet.** It has only passed its automatic tests: the real Home Assistant and ZHA, with a simulated stick and a simulated remote.<br>
+🧪 **[The version for ZHA](docs/zha.md) has unlocked all three channels for one user**, with a SONOFF ZBDongle-E on EmberZNet 9.1.1. It is a direct port of what we tested. We have no ZHA at home: our own tests run the real Home Assistant and ZHA, with a simulated stick and a simulated remote.<br>
 ❌ The unlock does not work with EmberZNet 7.4.4 or with Texas Instruments sticks.<br>
 ❔ Anything else has not been tried yet. **[Tell us about yours](https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/issues/new?template=compatibility.yml), also if it failed.**
 
@@ -85,7 +85,7 @@ For everything else, put your own actions on the wheel and on the click: the spe
 | --- | --- |
 | [How it works](docs/how-it-works.md) | the real exchange between remote and stick, second by second |
 | [Problems and solutions](docs/troubleshooting.md) | from "it does not pair" to "it unlocks the wrong channel" |
-| [On ZHA](docs/zha.md) | the same three channels without Zigbee2MQTT, to be tried |
+| [On ZHA](docs/zha.md) | the same three channels without Zigbee2MQTT |
 | [In Home Assistant](docs/home-assistant.md) | the blueprint, your own actions with examples, what the remote sends |
 | [Compatibility](docs/compatibility.md) | what works, what does not, what nobody has tried |
 | [Other ways](docs/other-ways.md) | a real bulb, other projects, Matter: when they suit you better |

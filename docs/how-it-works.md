@@ -53,7 +53,7 @@ The command that unlocks the channel is one ordinary Zigbee message, *Groups: ad
 Two things worth knowing:
 
 - **The remote has to be online.** If it is not on the network when it starts, it stops after *identify*: it blinks the light and never sends the group. The extension notices and says so.
-- **Channels 2 and 3 take longer on purpose.** After four presses the remote starts from the first LED and scans every 2 seconds. An immediate answer would bind channel 1 again, so the extension stays silent for 5.5 seconds, the time to press the front button. It also stays silent while the signal is weaker than −60 dBm, that is, while the remote is not near the coordinator. Against the coordinator we measured −35 to −39 dBm.
+- **Channels 2 and 3 take longer on purpose.** After four presses our remote starts from the first LED and scans every 2 seconds (for one user it was [as if it started from the channel in use](troubleshooting.md#the-channels-do-not-unlock)). An immediate answer would bind channel 1 again, so the extension stays silent for 5.5 seconds, the time to press the front button. It also stays silent while the signal is weaker than −60 dBm, that is, while the remote is not near the coordinator. Against the coordinator we measured −35 to −39 dBm.
 
 ## What the extension does to the coordinator
 
@@ -75,7 +75,7 @@ If the remote receives the answer and does not choose the light, the extension i
 
 *Measured:* with EmberZNet 7.4.4 the scans arrive, but the messages sent directly to the coordinator do not, so the remote is found and never bound. With 8.2.2 they arrive.
 
-2000one met the same wall from the other side, scanning for lights with the coordinator, and found out that the driver never sets the radio filter Touchlink needs. The versions agree with ours: 7.4.4 and 8.0.2 no, 8.2.2 yes, and 9.1.2 yes ([zigbee-herdsman #1968](https://github.com/Koenkk/zigbee-herdsman/issues/1968)). We have not tried 8.0.2 or 9.1.2.
+2000one met the same wall from the other side, scanning for lights with the coordinator, and found out that the driver never sets the radio filter Touchlink needs. The versions agree with ours: 7.4.4 and 8.0.2 no, 8.2.2 yes, and 9.1.2 yes ([zigbee-herdsman #1968](https://github.com/Koenkk/zigbee-herdsman/issues/1968)). We have not tried 8.0.2 or 9.1.2. One user reports that the unlock works with 9.1.1, on ZHA.
 
 ## What stays afterwards
 

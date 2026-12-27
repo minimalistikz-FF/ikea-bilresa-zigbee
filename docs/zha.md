@@ -1,9 +1,9 @@
 # On ZHA
 
 > [!IMPORTANT]
-> **This is a direct port, not yet tried on a real ZHA.** The unlock, with the same timings, radio filters and answers, comes from the Zigbee2MQTT version, which we used on a real remote. We do not have a ZHA network at home. This version has only run in the real Home Assistant with the real ZHA, but with a simulated coordinator and a simulated remote.
+> **One user has unlocked all three channels on a real ZHA**, with a SONOFF ZBDongle-E on EmberZNet 9.1.1. It is the only report so far. We do not have a ZHA network at home: this is a direct port of the Zigbee2MQTT version, which we used on a real remote, and our own tests run the real Home Assistant and the real ZHA with a simulated coordinator and a simulated remote.
 >
-> Can you try it? **[Tell us how it went](https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/issues/new?template=compatibility.yml), also if it failed.**
+> Can you try it too? **[Tell us how it went](https://github.com/minimalistikz-FF/ikea-bilresa-zigbee/issues/new?template=compatibility.yml), also if it failed.**
 
 ZHA already receives the wheel, but not everything you need. The integration *IKEA BILRESA for ZHA* adds what is missing:
 
@@ -17,13 +17,27 @@ It does not write to the ZHA database.
 
 ## What you need
 
-- An IKEA BILRESA with the scroll wheel (E2490), [in Zigbee mode](matter-to-zigbee.md) and **paired with ZHA**.
+- An IKEA BILRESA with the scroll wheel (E2490), **paired with ZHA**: [here is how](#pair-the-remote).
 - **Home Assistant 2026.12** or later.
-- To unlock the channels, a **Silicon Labs coordinator with EmberZNet 8.2.2**: [firmware and models](compatibility.md#the-firmware-of-the-coordinator). ZHA shows the version in the page of the coordinator, under *Firmware*. With another coordinator the integration can only tell apart channels that are already unlocked.
+- To unlock the channels, a **Silicon Labs coordinator with EmberZNet 8.2.2**, which we measured on Zigbee2MQTT, **or 9.1.1**, which worked for one user on ZHA: [firmware and models](compatibility.md#the-firmware-of-the-coordinator). ZHA shows the version in the page of the coordinator, under *Firmware*. With another coordinator the integration can only tell apart channels that are already unlocked.
 
 Make a backup of Home Assistant first.
 
 One ZHA user [reports](https://github.com/zigpy/zha-device-handlers/issues/4647) that the remote could only be bound to a real light when the network was on radio channel 11, 15, 20 or 25. We have not checked it. On another channel the integration warns you, and you can try anyway: do not change the channel of your network just for this.
+
+## Pair the remote
+
+Already in ZHA? Skip this part: the reset makes you [unlock the channels](#unlock) again.
+
+The small button is in the battery compartment. Stay near the coordinator and away from other Zigbee devices.
+
+1. In ZHA choose **Add device** first, and leave that page open: it has to be searching before the remote is.
+2. **Hold the small button for about 10 seconds.** The LEDs blink red. Let go when they pulse amber: the remote is reset, and in Matter mode.
+3. **Press it 4 times quickly.** The first LED blinks amber. This alone does not pair the remote.
+4. **Press it 8 times quickly.** The LEDs go off, and that is the moment the remote starts to look for a network. There is no other sign.
+5. Wait until ZHA shows the remote. If it does not, start again from the reset.
+
+Never press the small button just once: the remote goes back to Matter. [More about the two modes](matter-to-zigbee.md), and [what to do if it does not pair](troubleshooting.md#the-remote-does-not-pair).
 
 ## Install
 
@@ -42,7 +56,7 @@ The small button is in the battery compartment. The instructions appear in a not
 2. **Click the wheel once.** The notification has to say that the remote is online. If it does not, take the batteries out for 10 seconds and try again.
 3. **Channel 1.** Hold the remote against the coordinator and press the small button **4 times** quickly. The first LED blinks amber, and stops when the channel is bound.
 4. **Channel 2.** Press the small button **4 times** again and then, within 5 seconds, the front button **once**: now the second LED blinks. Hold the remote against the coordinator until it stops.
-5. **Channel 3.** The same, with **two** presses of the front button: third LED.
+5. **Channel 3.** The same, but press the front button until the **third** LED blinks, always within 5 seconds. It usually takes two presses; for one user one was enough.
 
 If something goes wrong, [most of the answers](troubleshooting.md#the-channels-do-not-unlock) are the same as for Zigbee2MQTT.
 

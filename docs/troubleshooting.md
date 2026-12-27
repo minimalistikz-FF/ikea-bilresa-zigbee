@@ -24,16 +24,17 @@ It is in the battery compartment and does different things depending on how you 
 
 **It never appears in Zigbee2MQTT.** Start again from the reset: 10 seconds, 4 presses, 8 presses. All three are needed. Open *Permit join* only for the coordinator, stay close to it, and keep the remote away from other Zigbee devices: some routers get in the way ([Zigbee2MQTT](https://www.zigbee2mqtt.io/devices/E2490.html#pairing)). Others report that it can take several attempts and a few minutes.
 
-**It gives up and goes back to Matter.** The firmware of the coordinator may be the reason. This is what [one user reports](https://github.com/Nerivec/silabs-firmware-builder/issues/102):
+**It gives up and goes back to Matter.** The firmware of the coordinator may be the reason. This is what we measured and what users report:
 
 | EmberZNet | Pairing from scratch |
 | --- | --- |
 | 8.0.2 | works |
-| 8.2.2 | not tried yet: our remotes were already paired |
+| 8.2.2 | works: measured on two remotes, on Zigbee2MQTT with a SONOFF ZBDongle-E |
 | 9.0.0 | impossible |
+| 9.1.1 | works: one user, on ZHA with a SONOFF ZBDongle-E |
 | 9.1.2 | works |
 
-The same user found a way round it: pair with 8.0.2, then update the coordinator. The unlock needs 8.2.2.
+8.0.2, 9.0.0 and 9.1.2 come from [the same report](https://github.com/Nerivec/silabs-firmware-builder/issues/102), with a way round the problem: pair with 8.0.2, then update the coordinator. For the unlock, [these versions have worked](compatibility.md#the-firmware-of-the-coordinator).
 
 ## The extension does not start
 
@@ -41,7 +42,7 @@ The same user found a way round it: pair with 8.0.2, then update the coordinator
 
 **`this only works with a Silicon Labs coordinator and the "ember" driver`.** The extension cannot work with other coordinators. A Silicon Labs one needs `adapter: ember` in the `serial` section.
 
-**`the coordinator refused to listen for remotes`** or **`is known not to work`.** The coordinator needs EmberZNet 8.2.2. Your version is in *Settings → About*, under *Coordinator*.
+**`the coordinator refused to listen for remotes`** or **`is known not to work`.** The coordinator needs EmberZNet 8.2.2, or [another version that has worked](compatibility.md#the-firmware-of-the-coordinator). Yours is in *Settings → About*, under *Coordinator*.
 
 **It loads and nothing happens.** If it was already there when Zigbee2MQTT started, it waits. Send `bilresa_unlock/start` from *Settings → Dev console → MQTT*, or save the extension again.
 
@@ -69,7 +70,7 @@ The extension writes what it sees in the Zigbee2MQTT log and on the topic `zigbe
 
 **`chose the light but did not come back to the network`.** The remote was asleep or offline, and the group got lost. Batteries out for 10 seconds, back in, click the wheel: when the click shows up in Zigbee2MQTT, press 4 times again.
 
-**The LED of channel 1 blinks and you wanted channel 2.** After 4 presses the remote always starts from the first LED. You have 5 seconds to press the front button. If you are late, channel 1 is bound again, with no harm: try once more.
+**The LED of channel 1 blinks and you wanted another one.** After 4 presses our remote starts from the first LED. One user reports that one press was enough for channel 3, as if theirs started from the channel in use; we have not seen it and do not know why. In both cases, press the front button until the LED you want blinks. You have 5 seconds. If you are late, channel 1 is bound again, with no harm: try once more.
 
 **The front button does not move the LED.** Channel 2 can be chosen only after channel 1, and channel 3 only after channel 2. With versions up to 1.3.0 channel 1 could look bound and not be, if the remote was not against the coordinator from the first press: update the file.
 
@@ -88,6 +89,8 @@ The extension writes what it sees in the Zigbee2MQTT log and on the topic `zigbe
 **The light follows the wheel late, in jumps, or goes back for an instant.** The signal of the remote is weak: [what helps](wheel-freezes.md#or-is-it-the-signal).
 
 **Some clicks are missing.** Press firmly. With a light press the button clicks and nothing is sent ([Zigbee2MQTT](https://www.zigbee2mqtt.io/devices/E2490.html#issues)).
+
+**ZHA shows the battery at 0%, and the remote works.** One user saw it with rechargeable batteries; an hour before, Zigbee2MQTT gave 61% for the same ones. We do not know why. The same 0% is [reported for the BILRESA with two buttons](https://github.com/zigpy/zha-device-handlers/pull/4612), where two newly charged batteries brought it to 87%. The percentage [seems to be tuned for 1.5 V alkaline batteries](https://www.zigbee2mqtt.io/devices/E2490.html), so do not rely on it with rechargeable ones.
 
 **You went back to Matter by mistake.** The remote has to be paired again from the reset, and the channels unlocked again.
 
