@@ -194,6 +194,7 @@ If you write your own automation, these are the details that bite:
 - **One level for all the channels.** With new batteries it starts again from 254.
 - **Now and then the level drops to 1 by itself**, right after an `off`: about once in 25.
 - **After a freeze**, the first message brings together all the notches that [the coordinator has lost](wheel-freezes.md), whatever way you are turning now.
+- **With a weak signal** an old message can arrive after a newer one, and looks like a turn back and forth. [It can be left out](wheel-freezes.md#or-is-it-the-signal).
 - **A click arrives after about half a second**, because the remote waits to see whether there is a second one.
 - **A locked remote** sends everything as channel 1.
 

@@ -62,6 +62,22 @@ The Zigbee2MQTT app for Home Assistant has no option for `NODE_OPTIONS`, so the 
 
 Without Docker, the same variable can go in the service that starts Zigbee2MQTT. We have not tried it.
 
-## Is it really this?
+## Or is it the signal?
+
+If the wheel answers late, and several steps at a time, the signal is probably weak. The remote sends a message every 0.28 seconds at most: when three or four arrive together, they have been held up on the way. At our home it happens with a remote whose link quality is about 45. The other one, at about 150, is fine.
+
+More room in the coordinator does not help here. A better signal does: bring the coordinator closer, or move it away from the computer with a USB extension cable. A mains-powered Zigbee device halfway can repeat the messages, but it has a table of its own, which this fix cannot make bigger: the wheel may freeze again. We have not measured that.
+
+**Old messages that arrive late.** With a weak signal an old message can also arrive after a newer one. The wheel sends the level it has reached, so the old one looks like a turn back and forth, and the light follows it. [`extras/bilresa-late-messages.js`](../extras/bilresa-late-messages.js) leaves it out. Nothing is lost, because the newer level already contains those notches. Paste it in the *External Extensions* of Zigbee2MQTT, [as you did with the first one](unlock.md#load-the-extension). On ZHA the integration does it by itself.
+
+It also tells you whether the signal is the problem. After a turn where something went wrong there is a line like this in the log of Zigbee2MQTT, with the link quality at the end:
+
+```text
+BILRESA in order: Bedroom Remote: 8 messages, 7 had been waiting, 1 came late, 0 never came, signal from 48 to 56
+```
+
+The extension has passed its automatic tests in the real Zigbee2MQTT, with simulated messages. The same filter has been at work at our home since 27 December 2026.
+
+## Is it really the table?
 
 Once an hour Zigbee2MQTT writes a line in its log that starts with `[NCP COUNTERS]`. The 34th number counts the group messages dropped in the last hour because the table was full (`BROADCAST_TABLE_FULL`). If it grows when you use the wheel, this is your problem.

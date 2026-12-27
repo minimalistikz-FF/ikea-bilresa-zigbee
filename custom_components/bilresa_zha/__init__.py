@@ -7,7 +7,8 @@ ZHA already receives the wheel. What it lacks is added here, without touching it
   a `bilresa_zha_event`, with the same words Zigbee2MQTT uses (remote.py);
 - the groups of the three channels, listened to from the start: a Silicon Labs coordinator passes on only the groups it has been told about;
 - more room for group messages, or the wheel freezes after three seconds of turning (tuning.py);
-- the unlock of channels 2 and 3 without a bulb (unlock.py).
+- the unlock of channels 2 and 3 without a bulb (unlock.py);
+- a wheel that does not jump when the signal is weak: a level that arrives after a newer one is left out (remote.py).
 """
 
 from __future__ import annotations
@@ -29,8 +30,8 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_time_interval
 
 from . import tuning
-from .const import DOMAIN, EVENT, GROUPS, ZHA, is_wheel
-from .remote import Frame, action
+from .const import DOMAIN, EVENT, GROUPS, LEVEL, ZHA, is_wheel
+from .remote import Frame, Order, action
 from .unlock import Unlock
 
 _LOGGER = logging.getLogger(__name__)
@@ -95,6 +96,7 @@ class Bilresa:
         self.unlocking: Unlock | None = None
         self.restarted = False
         self.last: tuple[Any, float] = (None, 0)
+        self.orders: dict[Any, Order] = {}
 
     # --- ZHA comes and goes: it makes a new radio object every time it starts
 
@@ -181,7 +183,12 @@ class Bilresa:
             return False
         group = int(packet.dst.address) if packet.dst.addr_mode.name == "Group" else None
         if (said := action(packet.cluster_id, frame, group)) is not None:
-            self.fire(device, said, (device.ieee, packet.cluster_id, data))
+            late = self.orders.setdefault(device.ieee, Order()).late(frame.sequence, time.monotonic())
+            if late and packet.cluster_id == LEVEL:
+                # the newer level already contains these notches. A click passes even late: it counts
+                _LOGGER.debug("An old level of the wheel has arrived after a newer one, left out: %s", said)
+            else:
+                self.fire(device, said, (device.ieee, packet.cluster_id, data))
             return False
         return self.unlocking is not None and group is None and self.unlocking.asked(device, packet, frame)
 

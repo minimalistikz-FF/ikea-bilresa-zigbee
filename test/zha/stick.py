@@ -374,15 +374,21 @@ class Remote:
 
     # --- the wheel and the button
 
-    def command(self, cluster, command, body=b"", group=None, control=0x01, maker=b""):
+    def command(self, cluster, command, body=b"", group=None, control=0x01, maker=b"", late=0):
+        """`late`: it left this many messages ago, and arrives only now."""
+        if not late:
+            self.sequence = (self.sequence + 1) % 256
+        self.stick.network(self, cluster, bytes([control]) + maker + bytes([(self.sequence - late) % 256, command]) + body, group)
+
+    def wheel(self, level, group, late=0):
+        self.command(8, 4, bytes([level]) + u16(1) + b"\x00\x00", group, late=late)
+
+    def click(self, on, group, late=0):
+        self.command(6, 1 if on else 0, group=group, late=late)
+
+    def held(self):
+        """The next message has left, but does not arrive yet."""
         self.sequence = (self.sequence + 1) % 256
-        self.stick.network(self, cluster, bytes([control]) + maker + bytes([self.sequence, command]) + body, group)
-
-    def wheel(self, level, group):
-        self.command(8, 4, bytes([level]) + u16(1) + b"\x00\x00", group)
-
-    def click(self, on, group):
-        self.command(6, 1 if on else 0, group=group)
 
     def clicks(self, number):
         """Two or three."""

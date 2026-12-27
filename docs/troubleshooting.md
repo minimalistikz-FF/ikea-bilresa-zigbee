@@ -71,6 +71,8 @@ The extension writes what it sees in the Zigbee2MQTT log and on the topic `zigbe
 
 **The wheel stops after a few seconds, or the first gesture after a restart is ignored.** [Known, and it can be fixed](wheel-freezes.md).
 
+**The light follows the wheel late, in jumps, or goes back for an instant.** The signal of the remote is weak: [what helps](wheel-freezes.md#or-is-it-the-signal).
+
 **Some clicks are missing.** Press firmly. With a light press the button clicks and nothing is sent ([Zigbee2MQTT](https://www.zigbee2mqtt.io/devices/E2490.html#issues)).
 
 **You went back to Matter by mistake.** The remote has to be paired again from the reset, and the channels unlocked again.

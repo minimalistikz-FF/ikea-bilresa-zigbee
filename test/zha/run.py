@@ -78,6 +78,7 @@ class Test:
         from stick import GROUP
 
         remote, device = await self.pair()
+        remote.sequence = 240  # so that during the test the numbers start again after 255
         check, call = self.check, self.call
         check("Home Assistant starts: there is room for the messages, with one start only", self.stick.starts == 2 and self.stick.settings[0x35] == 30, (self.stick.starts, self.stick.settings))
         check("the groups of the three channels are listened to", {21658, 21659, 21660} <= set(self.stick.groups.values()), self.stick.groups)
@@ -104,6 +105,29 @@ class Test:
         check("the device is the one in Home Assistant", self.events[0]["device_id"] == device and self.events[0]["device_ieee"] == remote.address, self.events)
         check("ZHA still gets everything", {event["command"] for event in self.zha_events} >= {"on", "off"}, self.zha_events)
         self.said()
+        levels = lambda: [event.get("action_level", event["action"]) for event in self.said()]  # noqa: E731
+        for level, late in ((45, 0), (None, 0), (101, 0), (157, 0), (227, 0), (255, 0), (17, 4), (255, 0), (255, 0)):
+            if level is None:
+                call(remote.held)
+            else:
+                call(remote.wheel, level, GROUP[1], late=late)
+        await asyncio.sleep(0.3)
+        heard = levels()
+        check("weak signal, an old level arrives after a newer one: left out", heard == [45, 101, 157, 227, 255, 255, 255], heard)
+        call(remote.held)
+        call(remote.held)
+        call(remote.click, True, GROUP[2])
+        call(remote.wheel, 88, GROUP[1], late=1)
+        call(remote.click, False, GROUP[2], late=2)
+        await asyncio.sleep(0.3)
+        heard = levels()
+        check("older than a click: left out too, but an old click passes", heard == ["on", "off"], heard)
+        await asyncio.sleep(5.1)
+        call(setattr, remote, "sequence", (remote.sequence - 10) % 256)
+        call(remote.wheel, 200, GROUP[1])
+        await asyncio.sleep(0.3)
+        heard = levels()
+        check("new batteries, the numbers start again: it passes", heard == [200], heard)
         other, _ = await self.pair(2, "PLUG")
         call(other.click, True, GROUP[1])
         await asyncio.sleep(0.2)

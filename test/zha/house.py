@@ -48,8 +48,9 @@ async def pair(hass, stick, number, model="09BA"):
 
     zha = await loaded(hass)
     remote = Remote(stick, number, model)
-    await stick.do(remote.join())
-    for _ in range(300):
+    for i in range(450):
+        if i % 150 == 0:  # on a busy computer ZHA may give up halfway: people try again, and so do we
+            await stick.do(remote.join())
         device = dr.async_get(hass).async_get_device_by_identifier(("zha", remote.address), zha.entry_id)
         known = next((d for d in get_zha_gateway(hass).application_controller.devices.values() if str(d.ieee) == remote.address), None)
         if device is not None and known is not None and known.is_initialized and known.model == model:

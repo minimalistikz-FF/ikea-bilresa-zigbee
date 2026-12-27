@@ -7,6 +7,8 @@ from typing import Any
 from .const import FIRST_GROUP, LEVEL, ON_OFF, SCENES
 
 IKEA = 0x117C
+FRESH = 5  # seconds since the last new message. Later the numbers are not compared: with new batteries they start again
+BEHIND = 30  # a late message is at most this many numbers old
 
 
 class Frame:
@@ -25,6 +27,26 @@ class Frame:
         self.sequence = data[size - 2]
         self.command = data[size - 1]
         self.body = data[size:]
+
+
+class Order:
+    """With a weak signal the remote has to repeat itself, and an old message can arrive after a newer one.
+
+    The wheel sends the level it has reached, so the old one would look like a turn back and forth. But every message has a number, one higher each
+    time, and there is one counter for the wheel, the clicks and the three channels.
+    """
+
+    def __init__(self) -> None:
+        """One for each remote."""
+        self.number: int | None = None
+        self.moved = 0.0
+
+    def late(self, number: int, now: float) -> bool:
+        """Is this message older than the last one?"""
+        if self.number is not None and now - self.moved < FRESH and 0 < (self.number - number) % 256 <= BEHIND:
+            return True
+        self.number, self.moved = number, now
+        return False
 
 
 def action(cluster: int, frame: Frame, group: int | None) -> dict[str, Any] | None:

@@ -35,7 +35,7 @@ jobs:
       - run: >-
           docker run --rm --network none -v "$PWD:/w:ro" -e NODE_PATH=/app/node_modules
           --entrypoint sh ghcr.io/koenkk/zigbee2mqtt:${{ matrix.version }}
-          -c "node /w/test/test-unlock.js && node /w/test/test-wheel-tuning.js"
+          -c "node /w/test/test-unlock.js && node /w/test/test-wheel-tuning.js && node /w/test/test-late-messages.js"
 
   blueprint:
     name: Blueprint, Home Assistant ${{ matrix.version }}

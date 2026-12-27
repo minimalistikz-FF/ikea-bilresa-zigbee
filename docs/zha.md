@@ -11,6 +11,7 @@ ZHA already receives the wheel, but not everything you need. The integration *IK
 - **The unlock of channels 2 and 3, without a bulb.** Your coordinator plays the bulb, as in Zigbee2MQTT.
 - **A wheel that does not freeze** after three seconds of turning, with [more room in the coordinator](wheel-freezes.md). With EmberZNet 8.2.2 that is about 8 seconds without a break.
 - **No first turn lost** after a restart: it listens to the three groups from the start.
+- **No jumps back and forth when the signal is weak**: a level that arrives after a newer one [is left out](wheel-freezes.md#or-is-it-the-signal).
 
 It does not write to the ZHA database.
 

@@ -62,6 +62,7 @@ For everything else, put your own actions on the wheel and on the click: the spe
 - The wheel always starts from the real value, so nothing jumps when you change channel.
 - Two and three clicks run your own actions too, the same on every channel.
 - The wheel freezes after three seconds of turning? [That is a known limit of the coordinator, and here is the fix](docs/wheel-freezes.md).
+- It answers late, or goes back for an instant? [The signal is weak: this helps](docs/wheel-freezes.md#or-is-it-the-signal).
 
 ## Tested, and not
 
