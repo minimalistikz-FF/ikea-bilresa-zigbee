@@ -3,7 +3,7 @@
     python docs/images/draw.py
 
 The two sheets of the guide come in a light and a dark version. The opening picture and the social preview have a colour of their own, that of the LEDs.
-All shapes and letters are original. The position of the small button inside the battery compartment is only indicative.
+All shapes and letters are original, by minimalistikz. The position of the small button inside the battery compartment is only indicative.
 """
 from math import cos, pi, sin
 from pathlib import Path
@@ -295,6 +295,11 @@ STORY = """
 """
 
 
+def signature(width, height):
+    """In the corner, as in every comic."""
+    return f'<g opacity=".75">{letters("minimalistikz", width - 34, height - 24, 19, "end")}</g>'
+
+
 def save(name, width, height, title, style, body):
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img"><title>{title}</title>{f"<style>{style}</style>" if style else ""}'
@@ -309,14 +314,14 @@ def field(width, height, corner):
 
 for name, (height, title, body) in {"convert": convert(), "unlock": unlock()}.items():
     for theme, colours in THEMES.items():
-        save(f"{name}-{theme}.svg", 1200, height, title, STYLE.format(**colours, motion=BLINK), body)
+        save(f"{name}-{theme}.svg", 1200, height + 32, title, STYLE.format(**colours, motion=BLINK), body + signature(1200, height + 32))
 
 still = f".beam{{fill:{LIGHT}}}.lock2,.lock3,.tap{{opacity:0}}"
 poster = still + STYLE.format(**POSTER, motion=STORY)
 height, title, body = hero()
-save("hero.svg", 1200, height, title, poster, field(1200, height, 28) + body)
+save("hero.svg", 1200, height, title, poster, field(1200, height, 28) + body + signature(1200, height))
 save("icon.svg", 64, 64, "BILRESA on Zigbee", STYLE.format(**POSTER, motion=""), field(64, 64, 14) + group(16, 5, 0.33, '<rect width="100" height="164" rx="50" class="paper"/><circle cx="50" cy="50" r="19" class="line"/>' + "".join(f'<circle cx="{26 + 24 * i}" cy="118" r="9" class="ink"/>' for i in range(3))))
-save("social.svg", 1280, 640, "Three channels. No bulb.", still + STYLE.format(**POSTER, motion=""), field(1280, 640, 0) + social())
+save("social.svg", 1280, 640, "Three channels. No bulb.", still + STYLE.format(**POSTER, motion=""), field(1280, 640, 0) + social() + signature(1280, 640))
 
 # The buttons of the README: the main one has the colour of the poster, the others follow the theme of the page.
 for name, label, width in (("unlock", "Unlock yours", 176), ("try", "Try the wheel", 178), ("blueprint", "Import the blueprint", 246)):

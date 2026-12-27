@@ -1,4 +1,4 @@
-"""The letters of this repository, drawn with the same round pen as its pictures.
+"""The letters of minimalistikz, drawn from scratch for this repository with the same round pen as its pictures.
 
 draw.py uses them as they are. The page (docs/index.html) uses them as a font; to write that file again (it needs fonttools):
 
@@ -179,7 +179,7 @@ def font(target):
     build.setupGlyf(drawn)
     build.setupHorizontalMetrics({name: (width, drawn[name].xMin if hasattr(drawn[name], "xMin") else 0) for name, (width, _) in widths.items()})
     build.setupHorizontalHeader(ascent=860, descent=-240)
-    build.setupNameTable({"familyName": "Round Pen", "styleName": "Regular"})
+    build.setupNameTable({"familyName": "Minimalistikz", "styleName": "Regular"})
     build.setupOS2(sTypoAscender=860, sTypoDescender=-240, sTypoLineGap=0, usWinAscent=860, usWinDescent=240, sxHeight=508, sCapHeight=748)
     build.setupPost(keepGlyphNames=False)
     build.font.flavor = "woff"
