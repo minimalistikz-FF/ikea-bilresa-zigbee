@@ -44,12 +44,12 @@ const RADIO_LINES = 150;
 const CLOSE = -60; // dBm: weaker than this, the remote is far away
 const CHOOSING = 5500; // ms to choose the channel while staying close, from the first scan of a round
 const ROUND = 12000; // no scans for longer than this: the next one starts a new round
-// How the light introduces itself: as a Zigbee 3.0 light, the Light Link way the remote itself uses when it scans, and finally with a free address
-// instead of the coordinator's 0. The first one is enough for firmware 1.8.5.
+// How the light introduces itself: as a Zigbee 3.0 light, or the Light Link way the remote itself uses when it scans. The first one is enough
+// for firmware 1.8.5. Always with the coordinator's address, 0: with an address nobody uses the remote chooses the light, then sends the group of the
+// channel to nobody.
 const PERSONAS = [
   { info: 0x80, profile: 0x0104, device: 0x0101 },
   { info: 0x00, profile: 0xc05e, device: 0x0100 },
-  { info: 0x00, profile: 0xc05e, device: 0x0100, free: true },
 ];
 const ORDINAL = { 1: "first", 2: "second", 3: "third" };
 
@@ -329,13 +329,6 @@ class BilresaUnlock {
     return false;
   }
 
-  // an address nobody uses on our network
-  freeAddress() {
-    let n = 0x2b1b;
-    while (this.zigbee.zhController.getDeviceByNetworkAddress(n)) n++;
-    return n;
-  }
-
   // Touchlink frames, outside the network
   touchlink(m) {
     const { commandIdentifier: command, transactionSequenceNumber: seq, frameControl } = m.header;
@@ -356,7 +349,7 @@ class BilresaUnlock {
       this.missing = setTimeout(() => this.say("offline", { name: this.name(d) }), this.rejoin);
     }
     const transaction = data.subarray(0, 4); // id of this scan, to be repeated in the answers
-    const { info, profile, device, free } = PERSONAS[this.persona];
+    const { info, profile, device } = PERSONAS[this.persona];
     const light = [1, ...u16(profile), ...u16(device), 2]; // endpoint 1, dimmable light, version 2
     const answer = (response, to, ...body) => {
       const frame = Buffer.concat([Buffer.from([0x19, seq, response]), transaction, ...body.map((x) => Buffer.from(x))]);
@@ -384,7 +377,7 @@ class BilresaUnlock {
         this.answers.get(key),
         extendedPanId,
         // network address: 0, the coordinator; one device, no group requested; the light, with no groups of its own
-        [nwkUpdateId, radioChannel, ...u16(panId), ...u16(free ? this.freeAddress() : 0), 1, 0, ...light, 0],
+        [nwkUpdateId, radioChannel, ...u16(panId), 0, 0, 1, 0, ...light, 0],
       ).then(() => this.expectDirect());
     } else if (command === 2) {
       const long = Buffer.from(this.zigbee.zhController.getDevicesByType("Coordinator")[0].ieeeAddr.slice(2), "hex").reverse();

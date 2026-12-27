@@ -56,9 +56,10 @@ CARRY_KEYS = (16, 18, 20)
 CLOSE = -60  # dBm: weaker than this, the remote is far away
 CHOOSING = 5.5  # seconds to choose the channel while staying close, from the first scan of a round
 ROUND = 12  # no scans for longer than this: the next one starts a new round
-# How the light introduces itself: as a Zigbee 3.0 light, the Light Link way the remote itself uses when it scans, and finally with a free address instead of
-# the coordinator's 0. Each is: Touchlink information, profile, device, with a free address.
-PERSONAS = ((0x80, 0x0104, 0x0101, False), (0x00, 0xC05E, 0x0100, False), (0x00, 0xC05E, 0x0100, True))
+# How the light introduces itself: as a Zigbee 3.0 light, or the Light Link way the remote itself uses when it scans. Always with the
+# coordinator's address, 0: with an address nobody uses the remote chooses the light, then sends the group of the channel to nobody.
+# Each is: Touchlink information, profile, device.
+PERSONAS = ((0x80, 0x0104, 0x0101), (0x00, 0xC05E, 0x0100))
 ORDINAL = {1: "first", 2: "second", 3: "third"}
 LINK_CHANNELS = (11, 15, 20, 25)
 
@@ -353,7 +354,7 @@ class Unlock:
             self.round = None  # the next scan is for the next channel
             self.later("offline", REJOIN, lambda: self.say("offline", name=self.name(device)))
         transaction = body[:4]  # id of this scan, to be repeated in the answers
-        info, profile, kind, free = PERSONAS[self.persona]
+        info, profile, kind = PERSONAS[self.persona]
         light = bytes([1]) + u16(profile) + u16(kind) + bytes([2])  # endpoint 1, dimmable light, version 2
         head = bytes([0x19, frame.sequence])
         if command == 0:
@@ -371,7 +372,7 @@ class Unlock:
                     # signal correction (20, the maximum); router, always listening; already on a network; standard Touchlink key (index 4)
                     + bytes([0x14, 0x05, info, 0x10, 0x00]) + self.answers[transaction] + network.extendedPanId.serialize()
                     # network address: 0, the coordinator; one device, no group requested; the light, with no groups of its own
-                    + bytes([network.nwkUpdateId, network.radioChannel]) + u16(network.panId) + u16(self.free_address() if free else 0)
+                    + bytes([network.nwkUpdateId, network.radioChannel]) + u16(network.panId) + u16(0)
                     + bytes([1, 0]) + light + b"\x00",
                     then=self.expect_direct,
                 )
@@ -444,11 +445,6 @@ class Unlock:
             return True
         this["answered"] = True
         return False
-
-    def free_address(self) -> int:
-        """An address nobody uses on our network."""
-        used = {int(device.nwk) for device in self.app.devices.values()}
-        return next(address for address in range(0x2B1B, 0xFFF0) if address not in used)
 
     # --- From the network
 

@@ -45,6 +45,20 @@ The same user found a way round it: pair with 8.0.2, then update the coordinator
 
 **It loads and nothing happens.** If it was already there when Zigbee2MQTT started, it waits. Send `bilresa_unlock/start` from *Settings → Dev console → MQTT*, or save the extension again.
 
+## Another device switches with the remote
+
+During the unlock the remote can choose another mains-powered device nearby, a relay or a plug, instead of the coordinator. That device joins the group of the channel (21658, 21659 or 21660) and from then on follows every click.
+
+- **Zigbee2MQTT:** in *Settings → Dev console → MQTT* send this to `zigbee2mqtt/NAME OF THE DEVICE/set`. It takes the device out of all its Zigbee groups, so add it back to the ones you made yourself:
+
+  ```json
+  {"command": {"cluster": "genGroups", "command": "removeAll", "payload": {}}}
+  ```
+
+- **ZHA:** open the device, *Manage Zigbee device → Clusters*, and send `remove_all` of the *Groups* cluster. We have not tried this one.
+
+Then unlock the channel again, against the coordinator and away from that device.
+
 ## The channels do not unlock
 
 The extension writes what it sees in the Zigbee2MQTT log and on the topic `zigbee2mqtt/bilresa_unlock`.
@@ -57,7 +71,7 @@ The extension writes what it sees in the Zigbee2MQTT log and on the topic `zigbe
 
 **The LED of channel 1 blinks and you wanted channel 2.** After 4 presses the remote always starts from the first LED. You have 5 seconds to press the front button. If you are late, channel 1 is bound again, with no harm: try once more.
 
-**The front button does not move the LED.** Channel 2 can be chosen only after channel 1, and channel 3 only after channel 2.
+**The front button does not move the LED.** Channel 2 can be chosen only after channel 1, and channel 3 only after channel 2. With versions up to 1.3.0 channel 1 could look bound and not be, if the remote was not against the coordinator from the first press: update the file.
 
 **You stopped halfway and started again.** Begin from channel 1. Every time the extension starts it answers the first request at once, so there is no time to choose another channel.
 

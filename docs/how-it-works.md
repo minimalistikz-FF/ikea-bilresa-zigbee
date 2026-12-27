@@ -69,7 +69,7 @@ EmberZNet 8.2.2 accepts a single filter, which is why it has to alternate. The T
 
 Zigbee2MQTT keeps working normally in the meantime: the extension queues its commands together with the others.
 
-If the remote receives the answer and does not choose the light, the extension introduces itself differently at the next scan: first as a Zigbee 3.0 light, then as an older Light Link one, then with a free address in place of 0. With firmware 1.8.5 the first one was enough; the other two have only been tried with a simulated remote.
+If the remote receives the answer and does not choose the light, the extension introduces itself differently at the next scan: first as a Zigbee 3.0 light, then as an older Light Link one. With firmware 1.8.5 the first one was enough. Until version 1.3.0 there was a third way, with a free address in place of 0: a real remote chose it, but then sent the group of the channel to an address nobody has, so the channel never stuck.
 
 ## Why the firmware of the coordinator matters
 

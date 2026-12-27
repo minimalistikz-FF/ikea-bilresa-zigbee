@@ -35,6 +35,9 @@ One ZHA user [reports](https://github.com/zigpy/zha-device-handlers/issues/4647)
 
 The small button is in the battery compartment. The instructions appear in a notification of Home Assistant, and change as you go on: keep it open.
 
+> [!WARNING]
+> Keep the remote away from every other mains-powered Zigbee device while you do this: relays, plugs, distribution boards with modules inside. One of them can answer in place of the coordinator. It happened to us: a relay ended up on channel 1 and switched at every click. If something that is not yours to switch reacts to the remote, [take it out](troubleshooting.md#another-device-switches-with-the-remote) before you use the remote again.
+
 1. In *Developer tools → Actions* run **IKEA BILRESA for ZHA: Unlock the channels**. It listens for 20 minutes.
 2. **Click the wheel once.** The notification has to say that the remote is online. If it does not, take the batteries out for 10 seconds and try again.
 3. **Channel 1.** Hold the remote against the coordinator and press the small button **4 times** quickly. The first LED blinks amber, and stops when the channel is bound.

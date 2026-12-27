@@ -308,7 +308,7 @@ const notes = (name) => log.filter((d) => d.what === name);
       return read(sent.at(-1));
     };
     const v = [await round(1), await round(2), await round(3), await round(4)];
-    ok("received and silent: Zigbee 3.0, then Light Link, then a free address, then again", v.map((q) => [q.info, q.profile, q.device].join("/")).join(" ") === "128/260/257 0/49246/256 0/49246/256 128/260/257" && v[0].address === 0 && v[1].address === 0 && v[2].address === 0x2b1c && v[3].address === 0, v);
+    ok("received and silent: Zigbee 3.0, then Light Link, then again, always with the address of the coordinator", v.map((q) => [q.info, q.profile, q.device].join("/")).join(" ") === "128/260/257 0/49246/256 128/260/257 0/49246/256" && v.every((q) => q.address === 0), v);
     delivery = 64;
     const w = [await round(5, -86), await round(6, -86), await round(7, -86)];
     ok("far away and not acknowledged: same persona, and it says so", w.every((q) => q.info === w[0].info && q.profile === w[0].profile) && notes("delivery").at(-1).received === false && notes("delivery").at(-1).code === 64 && states("found").at(-1).far === true && /too far/.test(states("found").at(-1).message), w);

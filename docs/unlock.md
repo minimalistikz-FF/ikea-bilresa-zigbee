@@ -28,6 +28,9 @@ You also need a Silicon Labs coordinator with **EmberZNet 8.2.2**. Zigbee2MQTT s
 
 The small button is in the battery compartment.
 
+> [!WARNING]
+> Keep the remote away from every other mains-powered Zigbee device while you do this: relays, plugs, distribution boards with modules inside. One of them can answer in place of the coordinator. It happened to us: a relay ended up on channel 1 and switched at every click. If something that is not yours to switch reacts to the remote, [take it out](troubleshooting.md#another-device-switches-with-the-remote) before you use the remote again.
+
 1. **Click the wheel once.** The click must show up in Zigbee2MQTT. If it does not, take the batteries out for 10 seconds and try again.
 2. **Channel 1.** Hold the remote against the coordinator and press the small button **4 times** quickly. The first LED blinks amber, and stops when the channel is bound.
 3. **Channel 2.** Press the small button **4 times** again and then, within 5 seconds, the front button **once**: now the second LED blinks. Hold the remote against the coordinator until it stops.

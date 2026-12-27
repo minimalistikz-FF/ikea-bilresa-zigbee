@@ -300,7 +300,7 @@ class Test:
             return x[9], int.from_bytes(x[28:30], "little"), int.from_bytes(x[33:35], "little"), int.from_bytes(x[35:37], "little")
 
         seen = [await scan() for _ in range(4)]
-        check("Zigbee 3.0, then Light Link, then a free address, then again", seen == [(128, 0, 0x0104, 0x0101), (0, 0, 0xC05E, 0x0100), (0, 0x2B1B, 0xC05E, 0x0100), (128, 0, 0x0104, 0x0101)], seen)
+        check("Zigbee 3.0, then Light Link, then again, always with the address of the coordinator", seen == [(128, 0, 0x0104, 0x0101), (0, 0, 0xC05E, 0x0100)] * 2, seen)
         far = [await scan(-95) for _ in range(3)]
         check("far away and not acknowledged: always the same", len(set(far)) == 1 and not u.delivered, far)
         check("and it says so", self.states("found")[-1]["far"] and "too far" in self.states("found")[-1]["message"], self.unlocks[-1])
