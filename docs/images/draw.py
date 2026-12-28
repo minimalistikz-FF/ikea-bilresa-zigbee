@@ -295,9 +295,10 @@ STORY = """
 """
 
 
-def signature(width, height):
-    """In the corner, as in every comic."""
-    return f'<g opacity=".75">{letters("minimalistikz", width - 34, height - 24, 19, "end")}</g>'
+def signature(width, height, site=False):
+    """In the corner, as in every comic. With the site below it on the pictures that travel alone, away from this page."""
+    name = letters("minimalistikz", width - 34, height - (46 if site else 24), 19, "end")
+    return f'<g opacity=".75">{name}{letters("www.zornetta.com", width - 34, height - 24, 15, "end") if site else ""}</g>'
 
 
 def save(name, width, height, title, style, body):
@@ -319,9 +320,9 @@ for name, (height, title, body) in {"convert": convert(), "unlock": unlock()}.it
 still = f".beam{{fill:{LIGHT}}}.lock2,.lock3,.tap{{opacity:0}}"
 poster = still + STYLE.format(**POSTER, motion=STORY)
 height, title, body = hero()
-save("hero.svg", 1200, height, title, poster, field(1200, height, 28) + body + signature(1200, height))
+save("hero.svg", 1200, height, title, poster, field(1200, height, 28) + body + signature(1200, height, site=True))
 save("icon.svg", 64, 64, "BILRESA on Zigbee", STYLE.format(**POSTER, motion=""), field(64, 64, 14) + group(16, 5, 0.33, '<rect width="100" height="164" rx="50" class="paper"/><circle cx="50" cy="50" r="19" class="line"/>' + "".join(f'<circle cx="{26 + 24 * i}" cy="118" r="9" class="ink"/>' for i in range(3))))
-save("social.svg", 1280, 640, "Three channels. No bulb.", still + STYLE.format(**POSTER, motion=""), field(1280, 640, 0) + social() + signature(1280, 640))
+save("social.svg", 1280, 640, "Three channels. No bulb.", still + STYLE.format(**POSTER, motion=""), field(1280, 640, 0) + social() + signature(1280, 640, site=True))
 
 # The buttons of the README: the main one has the colour of the poster, the others follow the theme of the page.
 for name, label, width in (("unlock", "Unlock yours", 176), ("try", "Try the wheel", 178), ("blueprint", "Import the blueprint", 246)):
