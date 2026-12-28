@@ -70,7 +70,7 @@ The extension writes what it sees in the Zigbee2MQTT log and on the topic `zigbe
 
 **`chose the light but did not come back to the network`.** The remote was asleep or offline, and the group got lost. Batteries out for 10 seconds, back in, click the wheel: when the click shows up in Zigbee2MQTT, press 4 times again.
 
-**The LED of channel 1 blinks and you wanted another one.** After 4 presses our remote starts from the first LED. One user reports that one press was enough for channel 3, as if theirs started from the channel in use; we have not seen it and do not know why. In both cases, press the front button until the LED you want blinks. You have 5 seconds. If you are late, channel 1 is bound again, with no harm: try once more.
+**The LED of channel 1 blinks and you wanted another one.** After 4 presses our remote starts from the first LED. One user saw theirs start from the second LED, twice, so one press was enough for channel 3. We do not know why. In both cases, press the front button until the LED you want blinks. You have 5 seconds. If you are late, channel 1 is bound again, with no harm: try once more.
 
 **The front button does not move the LED.** Channel 2 can be chosen only after channel 1, and channel 3 only after channel 2. With versions up to 1.3.0 channel 1 could look bound and not be, if the remote was not against the coordinator from the first press: update the file.
 

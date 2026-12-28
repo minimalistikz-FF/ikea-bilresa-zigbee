@@ -101,6 +101,7 @@ For everything else, put your own actions on the wheel and on the click: the spe
 - why Touchlink messages get lost in the coordinator, and which firmware lets them through: [2000one](https://github.com/Koenkk/zigbee-herdsman/issues/1968)
 - that firmware, and the `ember` driver of Zigbee2MQTT: [Nerivec](https://github.com/Nerivec/silabs-firmware-builder)
 - a board that plays the light, with every attempt written down, the failed ones too: [tdamsma](https://github.com/tdamsma/ikea-bilresa-e2490)
+- the first try on a real ZHA, and that channel 3 can take one press instead of two: Miguel, thank you
 - more measurements, and code in the open: [DieserMerlin](https://github.com/DieserMerlin/BILRESA-Zigbee-HA) and [kenwer](https://github.com/kenwer/ha-e2490-bilresa-blueprint)
 
 The code, the texts and the drawings here were made for this project. [Other blueprints and integrations](docs/other-ways.md) for this remote may suit you better than ours.

@@ -53,7 +53,7 @@ The command that unlocks the channel is one ordinary Zigbee message, *Groups: ad
 Two things worth knowing:
 
 - **The remote has to be online.** If it is not on the network when it starts, it stops after *identify*: it blinks the light and never sends the group. The extension notices and says so.
-- **Channels 2 and 3 take longer on purpose.** After four presses our remote starts from the first LED and scans every 2 seconds (for one user it was [as if it started from the channel in use](troubleshooting.md#the-channels-do-not-unlock)). An immediate answer would bind channel 1 again, so the extension stays silent for 5.5 seconds, the time to press the front button. It also stays silent while the signal is weaker than −60 dBm, that is, while the remote is not near the coordinator. Against the coordinator we measured −35 to −39 dBm.
+- **Channels 2 and 3 take longer on purpose.** After four presses our remote starts from the first LED and scans every 2 seconds (one user saw theirs [start from the second](troubleshooting.md#the-channels-do-not-unlock), twice; we do not know why). An immediate answer would bind channel 1 again, so the extension stays silent for 5.5 seconds, the time to press the front button. It also stays silent while the signal is weaker than −60 dBm, that is, while the remote is not near the coordinator. Against the coordinator we measured −35 to −39 dBm.
 
 ## What the extension does to the coordinator
 

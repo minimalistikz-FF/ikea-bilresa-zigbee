@@ -4,7 +4,7 @@
 | --- | --- | --- | --- | --- | --- |
 | E2490, 1.8.5 | SONOFF Dongle Plus V2 (ZBDongle-E) | 8.2.2 | Zigbee2MQTT 2.14.4 | ✅ all three channels | measured |
 | E2490, 1.8.5 | SONOFF Dongle Plus V2 (ZBDongle-E) | 7.4.4 | Zigbee2MQTT 2.14.4 | ❌ found, never bound | measured |
-| E2490, firmware not known | SONOFF ZBDongle-E | 9.1.1 | [ZHA](zha.md), version not known | ✅ all three channels | reported by one user |
+| E2490, firmware not known | SONOFF ZBDongle-E | 9.1.1 | [ZHA](zha.md), Home Assistant 2026.12.2 (Container) | ✅ all three channels | reported by one user |
 
 *Measured* is by us, with the extension as we first wrote it. The one here is its translation, with clearer messages and the same timings, radio filters and answers. So far it has only passed its automatic tests: the real Zigbee2MQTT, with a simulated coordinator and a simulated remote.
 
