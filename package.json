@@ -1,6 +1,6 @@
 {
   "name": "ikea-bilresa-zigbee",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "private": true,
   "description": "Unlock all three channels of the IKEA BILRESA scroll wheel (E2490) in Zigbee2MQTT, without a bulb",
   "license": "MIT",
