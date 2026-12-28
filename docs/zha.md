@@ -58,6 +58,13 @@ The small button is in the battery compartment. The instructions appear in a not
 4. **Channel 2.** Press the small button **4 times** again and then, within 5 seconds, the front button **once**: now the second LED blinks. Hold the remote against the coordinator until it stops.
 5. **Channel 3.** The same, but press the front button until the **third** LED blinks, always within 5 seconds. It usually takes two presses; for one user one was enough.
 
+After channel 1, and at the end, the notification looks like this. The pictures are from Miguel, the first to tell us that it works on a real ZHA:
+
+<p align="center">
+  <img src="images/zha-channel-1.png" width="400" alt="Notification of Home Assistant: channel 1 unlocked. For channel 2, press the small button 4 times again, then the front button once within 5 seconds, so that the second LED blinks. Hold it against the coordinator until it stops.">
+  <img src="images/zha-all-done.png" width="400" alt="Notification of Home Assistant: channel 3 unlocked. All done: the button on the front now switches channel.">
+</p>
+
 If something goes wrong, [most of the answers](troubleshooting.md#the-channels-do-not-unlock) are the same as for Zigbee2MQTT.
 
 ## Use it
